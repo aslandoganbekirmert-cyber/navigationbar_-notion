@@ -5,8 +5,13 @@ export const MAP_SCALE = 8;
 export const MAP_WIDTH = 1200;
 export const MAP_HEIGHT = 536;
 
+const RAD = Math.PI / 180;
+/** Mercator: gerçek haritalardaki gibi kıyı biçimleri korunur. */
+const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-80, Math.min(84, lat)) * RAD) / 2)) / RAD;
+const TOP = merc(62);
+
 export function project([lon, lat]: LonLat): [number, number] {
-  return [(lon + 12) * MAP_SCALE, (62 - lat) * MAP_SCALE];
+  return [(lon + 12) * MAP_SCALE, (TOP - merc(lat)) * MAP_SCALE];
 }
 
 export interface ProjectedPath {

@@ -132,7 +132,7 @@ export default function CommandRoom() {
           <Shipments />
         </View>
         <View style={{ flex: 1, borderRadius: 6, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
-          <WorldMap style={{ flex: 1 }} initialRegion="avrupa" />
+          <WorldMap style={{ flex: 1 }} initialRegion="avrupa" topInset={22} />
           <NewsTicker />
           <Toast />
         </View>
