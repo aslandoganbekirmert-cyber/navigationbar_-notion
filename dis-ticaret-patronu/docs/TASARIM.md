@@ -70,6 +70,12 @@ Her oyun döngüsü kısa ve keskin karar noktalarından oluşur:
 - **Görünüm:** **2D, gerçekçi ve ciddi.** 3D yok. Karmaşık olmayacak.
 - **Görsel referans (oyun sahibinin verdiği görsel):** Koyu lacivert zemin ve altın vurgular. Üstte sabit bilanço ile kur/haber bandı, altta Piyasa, Sevkiyat, Depo ve Şirket sekmeleri. Piyasa'da "Günün Fırsatı" kartı ve ticaret listesi var. Hedef bu görselin daha iyi hâli. Prototip: `docs/prototip-oyun.html`.
 - **Harita:** Gemiler, tırlar, uçaklar ve diğer taşıma araçları haritada nerede görünür. Ofisler, limanlar ve sınır kapıları da haritada yer alır.
+- **Prototipe eklenenler (oyun sahibinin onayıyla, "hepsini ekle"):**
+  - Canlı harita: haberler haritada (yoğunluk, fırtına alanı, Kapıkule kuyruğu, Süveyş tıkanıklığı), rakip trafiği, ana deniz yolları, 81 il sınırı, ülke adları, liman doluluğu, araç kartı ve hızlandırma, pazara dokunup sipariş, teslimde uçan para.
+  - Rota seçimi: Süveyş / Ümit Burnu, Kapıkule / Ro-Ro (Pendik–Trieste). Yeni taşıma: tren (Orta Koridor, BTK).
+  - Süreli kontratlar, ilk dakikalar için 5 adımlı rehber, kayıt ve sabah raporu, ürün fiyat grafiği.
+  - Müdürler, kredi, patronun hayatı ve itibar, mağaza (yurt dışı ofis, kendi gemi, terminal), il ve Türkiye ligi.
+  - Ses, titreşim, akan rakamlar, kur mini grafiği.
 - **Taşıma:** Sevkiyat yalnızca gemiyle değil; tır, kamyon, uçak ve diğer taşıma yollarıyla da yapılır.
 - **Keyfi harcamalar:** Oyuncu kazandığı parayı araba, ev gibi kişisel şeylere de harcayabilir.
 - **Ücretli içerik fikirleri:** Yeni limanlar, yurt dışında ofis açma, yeni gemiler.
