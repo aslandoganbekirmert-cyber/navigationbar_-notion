@@ -37,6 +37,7 @@ p.a{color:var(--m);margin:4px 0 0;max-width:860px}
 .etiket{white-space:nowrap;font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;border:1px solid #2e4262;color:#c8d2e2}
 .etiket.premium{color:#1a1206;background:linear-gradient(180deg,#f3d58f,#d6aa4f);border-color:#e2b65c}
 .etiket.kira{color:#ffb39f;border-color:#6b3a33}
+.etiket.odul{color:#e2b65c;border-color:rgba(226,182,92,.6)}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
 .stat div{font-size:11px;color:var(--m);font-weight:700}
 .bar{height:5px;background:#1a2740;border-radius:9px;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#3b78c4,#7fc4ff);border-radius:9px}
@@ -78,7 +79,7 @@ td.s{text-align:right;font-variant-numeric:tabular-nums}
 <header><div class="ust">
   <div class="logo">DIŞ TİCARET PATRONU<small>MODEL VE MAĞAZA ATÖLYESİ</small></div>
   <div class="firma"><input id="firma" value="Anadolu Dış Ticaret" maxlength="26" aria-label="Firma adı"><div id="renkler" style="display:flex;gap:6px"></div></div>
-  <nav><a href="#tir">Tırlar</a><a href="#araba">Arabalar</a><a href="#ucak">Uçaklar</a><a href="#gemi">Gemiler</a><a href="#ofis">Ofis</a><a href="#magaza">Mağaza</a></nav>
+  <nav><a href="#tir">Filo</a><a href="#ofis">Ofis</a><a href="#il">İl seçimi</a><a href="#yurtdisi">Yurt dışı</a><a href="#derinlik">Yeni sistemler</a><a href="#reklam">Reklam</a><a href="#magaza">Mağaza</a></nav>
 </div></header>
 <main>
   <h1>Firman her yerde görünsün</h1>
@@ -95,13 +96,41 @@ td.s{text-align:right;font-variant-numeric:tabular-nums}
     <div><div class="k" style="margin-bottom:8px">Dekor · oyun parasıyla</div><div class="dekor" id="dekor"></div><p class="dip" id="dekor-not"></p></div></div>
   </section>
 
-  <section id="magaza"><div class="k">Uygulama içi satın alma · öneri</div><h2>Mağaza: verdiğin paraya değer mi?</h2>
-    <p class="a">Fiyatlar App Store Türkiye’nin 3 Aralık 2026 sonrası basamaklarına göre (59,99 · 99,99 · 149,99 · 199,99 · 399,99 · 799,99 ₺). Her ürünün yanında, oyunla aynı şeyi kazanmanın kaç saat süreceği yazıyor: oyuncu neye para verdiğini görür.</p>
+  <section id="il"><div class="k">Başlangıç</div><h2>Hangi ilden başladığın oyunu değiştirir</h2>
+    <p class="a">81 ilin her birinin üç özelliği var: <b>kapısı</b> (liman, sınır kapısı, kargo havalimanı), <b>uzmanlık ürünü</b> ve <b>teşvik bölgesi</b> (1 gelişmiş, 6 en çok destek). Büyük şehirde kontrat çok ama her şey pahalı; küçük ilde kontrat az ama teşvik, ucuz kira ve kendi ürününde rakipsizlik var. Bu ilin avantajları sen başka şehre ofis açsan da sende kalır.</p>
+    <table><thead><tr><th>İl</th><th>Kapısı</th><th>Uzmanlık</th><th class="s">Teşvik</th><th>Artısı</th><th>Eksisi</th></tr></thead><tbody id="iller"></tbody></table>
+    <p class="dip">Teşvik bölgeleri gerçek sisteme yakın tutuldu; oyun için sadeleştirildi. Zorluk farkı: küçük ilden başlayana +%30 başlangıç desteği verilir, böylece İstanbul kolay mod olmaz.</p>
+  </section>
+
+  <section id="sehir"><div class="k">Büyüme · Türkiye</div><h2>Yeni şehre ofis açmak pahalı ve kalıcı bir karar</h2>
+    <p class="a">Yeni ofis o ilin kapısını, uzmanlığını, deposunu ve yerel kontratlarını getirir. Her ofis bir bölge müdürü ister ve <b>merkez yönetim giderini %8 artırır</b>; ofis biriktirmek tek başına kâr getirmez.</p>
+    <table><thead><tr><th>Şehir sınıfı</th><th>Örnek</th><th class="s">Açılış</th><th class="s">Aylık kira</th><th class="s">Bölge müdürü</th><th>Şart</th></tr></thead><tbody id="sehirler"></tbody></table>
+  </section>
+
+  <section id="yurtdisi"><div class="k">Büyüme · Yurt dışı</div><h2>Yurt dışı şube: aracıyı aradan çıkarırsın</h2>
+    <div class="ilke" id="ydarti"></div>
+    <h2 style="margin-top:26px;font-size:19px">Açmayı kolaylaştıran yollar</h2>
+    <div class="ilke" id="ydkolay"></div>
+    <table><thead><tr><th>Şube</th><th class="s">Açılış</th><th>Şart</th><th>Özel artısı</th><th>Riski</th></tr></thead><tbody id="subeler"></tbody></table>
+  </section>
+
+  <section id="derinlik"><div class="k">Oyuna eklenecekler</div><h2>Oyunu derinleştiren yeni sistemler</h2>
+    <p class="a">Bugünkü prototip “al, taşı, sat” döngüsünden ibaret. Gerçek dış ticaretin işini zorlaştıran ve heyecanlı yapan şeyleri ekliyoruz:</p>
+    <div class="ilke" id="sistemler"></div>
+  </section>
+
+  <section id="reklam"><div class="k">Reklam</div><h2>Reklam nerede, ne zaman çıkar?</h2>
+    <div class="izgara" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+      <div class="urun"><div class="ad">Ara reklam (ara sıra)</div><ul id="ara"></ul></div>
+      <div class="urun"><div class="ad">Ödüllü reklam (oyuncu ister)</div><table style="margin-top:0"><thead><tr><th>Nerede</th><th>Ne verir</th><th class="s">Günde</th></tr></thead><tbody id="odullu"></tbody></table></div>
+    </div>
+    <p class="dip">Alt banner reklam yok: ciddi görünümü bozar. Reklamsız alan oyuncu ara reklam görmez; ödüllü reklamların ödülünü izlemeden alır (günlük sınırlar aynı).</p>
+  </section>
+
+  <section id="magaza"><div class="k">Uygulama içi satın alma</div><h2>Mağaza: az ürün, her biri değerli</h2>
+    <p class="a">Araç, gemi, uçak, ofis ve şube <b>parayla satılmaz</b>; hepsi oyunla kazanılır. Mağazada yalnızca beş şey var. Fiyatlar App Store Türkiye’nin 3 Aralık 2026 sonrası basamaklarına göre.</p>
     <div class="magaza" id="urunler"></div>
-    <h2 style="margin-top:34px;font-size:19px">Altın paketleri</h2>
-    <p class="a">Altın; gümrük beklemesini kısaltma, anında tamir ve özel boya için. Büyük paket daha bol verir, ama en küçük paket de dürüst bir fiyat.</p>
-    <table><thead><tr><th>Paket</th><th>Fiyat</th><th class="s">Altın</th><th class="s">1 ₺ başına</th><th class="s">Ek</th></tr></thead><tbody id="altin"></tbody></table>
-    <h2 style="margin-top:34px;font-size:19px">Kurallar: oyuncu kendini kandırılmış hissetmesin</h2>
+    <h2 style="margin-top:30px;font-size:19px">Kurallar</h2>
     <div class="ilke" id="ilke"></div>
   </section>
 </main>
@@ -110,9 +139,9 @@ td.s{text-align:right;font-variant-numeric:tabular-nums}
 const RENKLER=['#1e3555','#7a1f2b','#165a46','#2b2f36','#b4531c','#3b2d6b'];
 let firma=document.getElementById('firma').value, renk=RENKLER[0], ofisLv=3;
 const ac={tabela:true,tablo:true,maket:true,hali:true,kitap:true,bitki:true,koltuk:false};
-const ETK={kira:'Kiralık',oyun:'Oyun parasıyla',premium:'Premium'};
+const ETK={kira:'Kiralık',oyun:'Oyun parasıyla',premium:'Premium',odul:'Ödülle kazanılır'};
 function stat(s,pre){const a=[['Kapasite',s.kap],['Hız',s.hiz],['Gider',s.gider,1],['İtibar',s.itibar]];return `<div class="stat">${a.map(([n,v,t])=>`<div>${n}<div class="bar${t?' ters':''}"><i style="width:${v*20}%"></i></div></div>`).join('')}</div>`}
-function kart(m,sv,ekStat){const pre=m.tur==='premium';return `<div class="kart${pre?' pre':''}"><div class="sahne">${sv}</div><div class="bilgi"><div class="bas"><div><div class="ad">${m.ad}</div><div class="esin">Esin: ${m.esin}</div></div><span class="etiket ${m.tur}">${ETK[m.tur]}</span></div><div class="not">${m.not}</div>${ekStat||''}<div class="fiyat"><span>${pre?'Uygulama içi':'Fiyat'}</span>${m.fiyat}</div></div></div>`}
+function kart(m,sv,ekStat){const pre=m.premium;return `<div class="kart${pre?' pre':''}"><div class="sahne">${sv}</div><div class="bilgi"><div class="bas"><div><div class="ad">${m.ad}</div><div class="esin">Esin: ${m.esin}</div></div><span class="etiket ${m.tur}">${ETK[m.tur]}</span></div><div class="not">${m.not}</div>${ekStat||''}<div class="fiyat"><span>${m.tur==='odul'?'Nasıl':'Fiyat'}</span>${m.fiyat}</div></div></div>`}
 function ciz(){
   const F=firma.trim()||'Firma Adın';
   document.getElementById('g-tir').innerHTML=TIRLAR.map(m=>kart(m,tir(m,F,renk),stat(m.stat))).join('');
@@ -127,31 +156,86 @@ function ofisCiz(){
   document.getElementById('ofis-sahne').innerHTML=ofis(ofisLv,F,renk,ac);
   document.getElementById('ofis-ad').textContent=o.ad;document.getElementById('ofis-alt').textContent=o.alt;document.getElementById('ofis-kira').textContent='Kira '+o.kira;
   const dk=document.getElementById('dekor');
-  if(ofisLv===3){dk.innerHTML=DEKOR.map(d=>`<label><input type="checkbox" ${ac[d.id]?'checked':''} onchange="ac['${d.id}']=this.checked;ofisCiz()"><div><b>${d.ad}</b><span>${d.etki}</span></div><div class="fy">${d.fiyat}</div></label>`).join('');document.getElementById('dekor-not').textContent='Premium “Boğaz Yönetim Seti” bunların dördünü (tablo, halı, maket, koltuklar) tek seferde verir; oyun parasıyla toplamı 970.000 ₺.'}
+  if(ofisLv===3){dk.innerHTML=DEKOR.map(d=>`<label><input type="checkbox" ${ac[d.id]?'checked':''} onchange="ac['${d.id}']=this.checked;ofisCiz()"><div><b>${d.ad}</b><span>${d.etki}</span></div><div class="fy">${d.fiyat}</div></label>`).join('');document.getElementById('dekor-not').textContent='Her eşya oyun parasıyla alınır ve odada görünür. İtibar puanı büyük alıcıların seninle görüşmesini sağlar.'}
   else{dk.innerHTML='';document.getElementById('dekor-not').textContent=ofisLv<3?'Dekor seçimi Lv.3 yönetim katında açılır. Bu seviyede yalnızca tabela ve personel var.':'Operasyon merkezinde video duvarı canlı veriyi gösterir: filo, limanlar, aylık kâr.'}
 }
+const tb=(id,rows)=>document.getElementById(id).innerHTML=rows.map(r=>`<tr>${r.map((c,i)=>`<td${typeof c==='string'&&/^[\d.,]+ ₺|^\d$/.test(c)?' class="s"':''}>${i===0?'<b>'+c+'</b>':c}</td>`).join('')}</tr>`).join('');
+const kartlar=(id,rows,cls)=>document.getElementById(id).innerHTML=rows.map(([b,s])=>`<div class="${cls||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+tb('iller',[
+ ['İstanbul','Ambarlı limanı, İstanbul Havalimanı','Tekstil, elektronik ithalatı','1','En çok kontrat (×2); gemi, tır, uçak hepsi hazır','Kira ×2,5, rakip çok, teşvik yok'],
+ ['İzmir','Alsancak ve Aliağa limanları','Kuru incir, üzüm, zeytinyağı','1','Tarım ihracatında +%15 kâr, AB alıcıları','Kira ×1,6'],
+ ['Mersin','Mersin limanı, serbest bölge','Narenciye','2','Ortadoğu ve Kuzey Afrika gemi navlunu −%20, serbest bölgede gümrük vergisi yok','Avrupa’ya uzak'],
+ ['Kocaeli','Körfez limanları','Otomotiv yan sanayi','1','Sanayi ürününü üreticiden −%10 alırsın','Kira yüksek, tarım ürünü yok'],
+ ['Gaziantep','Kara yolu, Irak’a yakın','Halı, fıstık, gıda','3','Irak’a tır seferi kısa, Ortadoğu kontratı +%25','Limanı yok (Mersin’e 2 saat)'],
+ ['Edirne','Kapıkule sınır kapısı','Ayçiçeği','2','Avrupa’ya tırla en hızlı yol, AB tır navlunu −%20','İç pazar küçük'],
+ ['Trabzon','Trabzon limanı','Fındık','3','Fındık ihracatında rakipsiz, Kafkasya yolu','Kışın dağ yollarında gecikme'],
+ ['Ankara','Esenboğa kargo','Savunma, makine','1','Devlet ihaleleri yalnız burada, kredi faizi −%1','Deniz yok'],
+ ['Kayseri','Kara yolu, ülkenin ortası','Mobilya','2','Her yöne eşit uzak, mobilyayı imalatçıdan alırsın','Liman ve sınır uzak'],
+ ['Denizli','Kara yolu','Havlu, ev tekstili','2','Ev tekstilinde −%15 alış','İzmir limanına 3 saat'],
+ ['Van','Kapıköy sınır kapısı (İran)','Hayvancılık ürünleri','6','Personel maaşı −%40 (teşvik), İran ticareti','Kur oynak, kontrat az'],
+ ['Şırnak','Habur sınır kapısı (Irak)','Transit taşımacılık','6','Habur kuyruğunda öncelik, maaş −%40','Merkezlere uzak, belge yükü fazla'],
+]);
+tb('sehirler',[
+ ['A · metropol','İstanbul','45.000.000 ₺','420.000 ₺','95.000 ₺','Lv.5, itibar 40'],
+ ['B · büyükşehir','Ankara, İzmir, Bursa, Kocaeli, Antalya','22.000.000 ₺','180.000 ₺','70.000 ₺','Lv.4, itibar 25'],
+ ['C · bölge merkezi','Mersin, Gaziantep, Konya, Kayseri, Trabzon, Samsun, Denizli','9.000.000 ₺','70.000 ₺','55.000 ₺','Lv.3'],
+ ['D · diğer iller','Kalan 68 il','4.000.000 ₺','30.000 ₺','45.000 ₺','Lv.3'],
+]);
+kartlar('ydarti',[
+ ['Aracı komisyonu yok','Şubesiz satışta yerel aracı %10 alır. Şubeyle alıcıya doğrudan satarsın.'],
+ ['Gerçek fiyatı görürsün','O ülkenin günlük alış fiyatlarını ve haberlerini rakiplerden bir gün önce görürsün.'],
+ ['Gümrük hızlanır','Yerel müşavir belgeyi önceden hazırlar: o ülkede gümrük beklemesi −2 gün, iade riski düşer.'],
+ ['Distribütörlük kontratı','Yalnız şubeli firmalara verilen 6–12 aylık düzenli sipariş: her ay garantili gelir.'],
+ ['Döviz hesabı','Parayı o ülkenin parasıyla tutarsın; kur dalgalanmasında zarar etmezsin.'],
+ ['Antrepo','Yükü orada depolar, fiyat yükselince satarsın. Gemiyle gidip gelmek gerekmez.'],
+]);
+kartlar('ydkolay',[
+ ['Fuar','Her sezon bir uluslararası fuar (Hannover, Kanton, Gulfood). Katılırsan o ülkedeki şube açılışı −%30 ve 3 hazır alıcı.'],
+ ['Devlet kira desteği','O ülkeye yılda belli bir ihracat yaparsan şube kirasının %50’si 4 yıl boyunca geri ödenir (gerçek destek programına benzer).'],
+ ['Yerel ortak','Açılış yarı fiyatına; ama kârın %30’u ortağın. Sonradan ortağın payını satın alabilirsin.'],
+ ['Ticaret geçmişi','O ülkeye 10 başarılı sevkiyat yaptıysan kuruluş 2 ay yerine 2 haftada biter.'],
+]);
+tb('subeler',[
+ ['Erbil · Irak','60.000.000 ₺','Lv.4','Tırla 2 gün; inşaat malzemesi ve gıdada +%20','Ödeme gecikebilir: akreditif kullan'],
+ ['Dubai · BAE','180.000.000 ₺','Lv.5','Serbest bölgede vergisiz depo; Körfez ve Afrika’ya yeniden ihracat','Kira pahalı, rekabet çok'],
+ ['Hamburg · Almanya','250.000.000 ₺','Lv.6','AB’nin en yüksek alış fiyatları; makine ithalatı −%10','CE ve etiket denetimi sıkı; eksik belge = yük geri döner'],
+ ['Şanghay · Çin','220.000.000 ₺','Lv.7','Fabrikadan doğrudan alış: ithalat maliyeti −%15; kalite kontrol ekibi','Gemi 35 gün; navlun dalgalı'],
+ ['New York · ABD','400.000.000 ₺','Lv.9','En büyük pazar; marka ve lüks üründe fiyat ×1,5','Gümrük vergisi değişken; en pahalı ofis'],
+]);
+kartlar('sistemler',[
+ ['Belgeler','Menşe belgesi, EUR.1, CE, helal, bitki sağlığı sertifikası. Eksik belge gümrükte bekletir ya da yükü geri çevirir.'],
+ ['Ödeme şekli','Peşin, akreditif ya da mal karşılığı. Güvenli yol daha az müşteri bulur; riskli yolda alıcı ödemeyebilir.'],
+ ['Kur riski','Kontrat dövizle, giderin TL ile. Vadeli döviz alıp kârını korumayı seçebilirsin.'],
+ ['Mevsim takvimi','Ağustosta fındık hasadı, kasımda narenciye, Ramazan öncesi gıda, Noel öncesi Avrupa’da tekstil talebi.'],
+ ['Kriz olayları','Kanal tıkanması, liman grevi, navlun patlaması, kur şoku. Haber bandı birkaç gün önceden sinyal verir.'],
+ ['Uzman personel','Dış ticaret uzmanı pazarlık yapar, gümrük müşaviri belge hazırlar, lojistik planlamacı rota çizer. Deneyim kazanır, zam ister.'],
+ ['Kredi ve sigorta','İhracat kredisi düşük faizli ama ihracat şartlı. Nakliyat sigortası kaza ve batıkta zararını öder.'],
+ ['Rakipler ve lig','Rakip firmalar ihaleye girer, fiyat kırar. Haftalık ligde sıralama ve sezon ödülleri.'],
+]);
+document.getElementById('ara').innerHTML=['Yalnızca doğal molada: sevkiyat teslim raporunu ya da gün sonu raporunu kapatırken.','İlk 15 dakika hiç reklam yok.','En az 5 dakika arayla, günde en fazla 6 kez.','Pazarlık, sipariş, ödeme ve mağaza ekranında asla.','5 saniye sonra geçilebilir.'].map(x=>`<li>${x}</li>`).join('');
+tb('odullu',[
+ ['Gümrükte bekleyen yük','4 saat hızlandırır','3'],
+ ['Oyuna dönüşte','Çevrimdışı kazanç ×2','1'],
+ ['Pazarlık masası','Alıcıdan bir teklif daha iste','3'],
+ ['Haber bandı','Yarının fiyat tahmini','1'],
+ ['Kaza ya da arıza olunca','Tamir ve sigorta −%50','olayda'],
+ ['Fuarda','Bir alıcı daha getirir','fuar başı 1'],
+]);
 const URUN=[
- {ad:'Kurucu Paketi',fiyat:'59,99',en:'En iyi değer',ver:['Fort F-Maks 500 tır (oyunda 3.400.000 ₺)','1.000.000 ₺ işletme sermayesi','150 Altın','“Kurucu” rozeti (bir daha satılmaz)'],saat:'≈ 7 saat oyun',kalici:'Evet',p2w:'Az: yalnızca başlangıcı hızlandırır',yildiz:5,not:'Hesap başına bir kez, ilk 72 saatte.'},
- {ad:'Reklamsız Patron',fiyat:'149,99',ver:['Hiç reklam yok','Çevrimdışı kazanç 2 saatten 8 saate','Reklamla açılan ödüller artık otomatik'],saat:'Her gün ≈ 20 dk kazandırır',kalici:'Evet, ömür boyu',p2w:'Yok',yildiz:5,not:'Tek seferlik. Düzenli oynayana en çok değer veren ürün.'},
- {ad:'Patron Kartı',fiyat:'99,99',ay:true,ver:['Her gün 25 Altın (ayda 750)','Günlük 1 ek özel kontrat','Her ay yeni bir özel boya','Gümrük kuyruğunda öncelik (−%25 bekleme)'],saat:'750 Altın tek başına ≈ 330 ₺',kalici:'Boyalar kalır',p2w:'Az',yildiz:4,not:'İstediğin ay iptal edersin; o ayın günleri bitene kadar sürer.'},
- {ad:'Boğaz Yönetim Seti',fiyat:'99,99',ver:['Yağlı boya tablo, Uşak halısı, gemi maketi, deri koltuklar','Gece manzarası (yalnız bu sette)','İtibar +11'],saat:'Oyunda 970.000 ₺ ≈ 4 saat',kalici:'Evet',p2w:'Yok, görünüm ve az itibar',yildiz:4,not:'Odana giren herkes görür: ziyaretçiler ve lig profili.'},
- {ad:'Skandar R 770 V8 · Altın Seri',fiyat:'199,99',ver:['Altın Seri çekici ve tenteli dorse','+%12 hız, arıza −%50','Haritada altın iz, tır başına itibar ×2'],saat:'Oyunla: Lig 1. sezon ödülü',kalici:'Evet (eskir, ama boyası ve modeli kalır)',p2w:'Az: bir tır, filonun küçük kısmı',yildiz:3,not:'Göze ve gurura hitap eder; güç farkı küçük tutuldu.'},
- {ad:'Hamburg Şubesi',fiyat:'399,99',ver:['Lv.6’yı beklemeden Kuzey Avrupa pazarı','Hamburg’da ofis sahnesi ve firma tabelası','+1 eş zamanlı konteyner sevkiyatı'],saat:'Oyunla Lv.6’da 250.000.000 ₺ ≈ 25 saat',kalici:'Evet',p2w:'Orta: erken erişim',yildiz:3,not:'Aynı şube oyunla da açılır; para yalnızca zamanı satın alır.'},
- {ad:'Boeng 74F Jumbo · Altın Seri',fiyat:'399,99',ver:['130 tonluk 4 motorlu kargo uçağı','Burun kapağı açılır: dev parça kontratları','Altın Seri boya'],saat:'Lv.8’de oyunla ≈ 40 saat',kalici:'Evet',p2w:'Orta: Lv.8 öncesi erken',yildiz:2,not:'Yalnızca çok seven için. Önerimiz önce Reklamsız ve Kurucu.'},
- {ad:'Ultra Gemi · 20.000 TEU',fiyat:'799,99',ver:['Dev Altın Seri konteyner gemisi','Kalıcı 2. rıhtım hakkı','Uzak Doğu sezon kontratları'],saat:'Lv.10’da oyunla ≈ 80 saat',kalici:'Evet',p2w:'Orta',yildiz:2,not:'En pahalı ürün. Mağazada en üstte değil, en sonda durur.'},
+ {ad:'Kurucu Paketi',fiyat:'59,99',en:'En iyi değer',ver:['İlk kendi tırın: Fort F-Maks (oyunda 3.400.000 ₺)','1.000.000 ₺ sermaye ve 150 Altın','“Kurucu” rozeti, bir daha satılmaz'],saat:'≈ 7 saatlik ilerleme',not:'Hesap başına bir kez, ilk 72 saatte.'},
+ {ad:'Reklamsız Patron',fiyat:'149,99',ver:['Ara reklamlar tamamen kalkar','Ödüllü reklam ödülleri izlemeden alınır','Çevrimdışı kazanç 2 saatten 8 saate'],saat:'Her gün ≈ 20 dakika kazandırır',not:'Tek seferlik, ömür boyu. Düzenli oynayana en değerli ürün.'},
+ {ad:'Patron Kartı',fiyat:'99,99',ay:true,ver:['Her gün 25 Altın (ayda 750)','Her ay yeni bir özel boya (kalıcı)','Günde 1 ek özel kontrat'],saat:'750 Altın tek başına ≈ 330 ₺ eder',not:'Abonelik; istediğin ay iptal edersin.'},
+ {ad:'Altın Seri Görünüm',fiyat:'99,99',ver:['Bütün filoya altın şeritli özel boya','Ofise lacivert ve altın tema','Haritada filonun izi altın renk'],saat:'Yalnız görünüm, güç vermez',not:'Firmanı ligde ve haritada herkesten ayırır.'},
+ {ad:'Altın paketleri',fiyat:'59,99',bas:'59,99 ₺’den',ver:['100 Altın · 59,99 ₺','400 Altın · 199,99 ₺ (+%20)','900 Altın · 399,99 ₺ (+%35)'],saat:'Altınla araç, ofis ya da şube alınmaz',not:'Altın yalnızca hızlandırma, anında tamir ve boya için.'},
 ];
-document.getElementById('urunler').innerHTML=URUN.map(u=>`<div class="urun${u.en?' en':''}">${u.en?`<span class="rozet">${u.en}</span>`:''}<div class="ad">${u.ad}</div><div class="tl">${u.fiyat} ₺ ${u.ay?'<small>/ ay</small>':'<small>tek sefer</small>'}</div><ul>${u.ver.map(v=>`<li>${v}</li>`).join('')}</ul><div class="deger"><span>Oyunla eşdeğeri</span><b>${u.saat}</b><span>Kalıcı mı</span><b>${u.kalici}</b><span>Güç avantajı</span><b>${u.p2w}</b><span>Değer</span><b class="yildiz">${'★'.repeat(u.yildiz)}<span style="color:#33435e">${'★'.repeat(5-u.yildiz)}</span></b></div><div class="esin">${u.not}</div></div>`).join('');
-const ALT=[['Avuç',59.99,100],['Kese',199.99,400],['Sandık',399.99,900],['Hazine',799.99,2000]];
-document.getElementById('altin').innerHTML=ALT.map(([a,p,n])=>{const oran=n/p,ek=Math.round((oran/(100/59.99)-1)*100);return `<tr><td><b>${a}</b></td><td>${p.toLocaleString('tr-TR',{minimumFractionDigits:2})} ₺</td><td class="s">${n.toLocaleString('tr-TR')}</td><td class="s">${oran.toFixed(2).replace('.',',')}</td><td class="s">${ek?'+%'+ek:'—'}</td></tr>`}).join('');
+document.getElementById('urunler').innerHTML=URUN.map(u=>`<div class="urun${u.en?' en':''}">${u.en?`<span class="rozet">${u.en}</span>`:''}<div class="ad">${u.ad}</div><div class="tl">${u.bas||u.fiyat+' ₺'} ${u.ay?'<small>/ ay</small>':u.bas?'':'<small>tek sefer</small>'}</div><ul>${u.ver.map(v=>`<li>${v}</li>`).join('')}</ul><div class="deger"><span>Karşılığı</span><b>${u.saat}</b></div><div class="esin">${u.not}</div></div>`).join('');
 document.getElementById('ilke').innerHTML=[
- ['Her ücretli şey görünür','Satın aldığın tır haritada, gemi limanda, tablo odanda, araba garajında. Görünmeyen “+%5” satmıyoruz.'],
- ['Her şey oyunla da kazanılır','Premium yalnızca zaman kazandırır ya da görünüm verir. Güç farkı en fazla %10–15.'],
- ['Fiyat ₺ olarak yazılır','Ürünün fiyatı Altın kılığına sokulmaz; “oyunla kaç saat” karşılığı yanında durur.'],
- ['Kalıcı','Bir kez alınan model, boya, şube ve dekor hesabında kalır; cihaz değişse de geri yüklenir.'],
+ ['Araç, ofis, şube parayla satılmaz','Hepsi oyunla kazanılır. Parayla yalnızca zaman ve görünüm alınır.'],
+ ['Fiyat ₺ ile yazılır','Ürünün karşılığı yanında durur; oyuncu neye para verdiğini bilir.'],
+ ['Kalıcı','Alınan boya, tema ve rozet hesabında kalır; cihaz değişse de geri yüklenir.'],
  ['Şans kutusu yok','Ne çıkacağı belli olmayan kasa, sandık, çark satılmaz.',1],
- ['Enerji ve bekleme cezası yok','Oynamayı kısıtlayıp parayla açtırmak yok. Bekleme yalnızca gerçek sürelerde: gemi yolda.',1],
- ['Sahte indirim yok','“%90 indirim, 3 dakika kaldı” yok. Kurucu Paketi tek ve açık süreli teklif.',1],
- ['Reklam zorla izletilmez','Reklam yalnızca oyuncu isterse ve ödül karşılığında.',1],
+ ['Enerji yok','Oynamayı kısıtlayıp parayla açtırmak yok. Bekleme yalnızca gerçek sürelerde: gemi yolda.',1],
+ ['Sahte indirim yok','“%90 indirim, 3 dakika kaldı” yok.',1],
 ].map(([b,s,h])=>`<div class="${h?'hayir':''}"><b>${h?'✕ ':'✓ '}${b}</b><span>${s}</span></div>`).join('');
 const rk=document.getElementById('renkler');
 rk.innerHTML=RENKLER.map(r=>`<button class="renk${r===renk?' on':''}" style="background:${r}" data-r="${r}" aria-label="Firma rengi"></button>`).join('');

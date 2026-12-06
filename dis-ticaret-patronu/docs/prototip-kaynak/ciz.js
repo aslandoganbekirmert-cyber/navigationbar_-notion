@@ -113,8 +113,8 @@ const TIRLAR = [
   },
   {
     id: 'skandar', ad: 'Skandar R 770 V8 · Altın Seri', esin: 'İsveç V8 amiral çekici', sinif: 'Altın Seri', kab: 'orta', dorse: 'tente', jant: 'kon', v8: true, etek: true, premium: true,
-    not: 'Haritada altın izle gider. +%12 hız, arıza −%50, tır başına itibar ×2. Oyunla da kazanılır: Lig 1. sezon ödülü.',
-    stat: { kap: 4, hiz: 5, gider: 3, itibar: 5 }, fiyat: '199,99 ₺', tur: 'premium',
+    not: 'Satılmaz, kazanılır. Haritada altın izle gider; +%12 hız, arıza −%50. Ligde sezonu ilk 10’da bitirene verilir.',
+    stat: { kap: 4, hiz: 5, gider: 3, itibar: 5 }, fiyat: 'Lig sezon ödülü', tur: 'odul',
   },
 ];
 
@@ -288,7 +288,7 @@ const ARABALAR = [
   { id: 'reng', ad: 'Rengır Vog SV', esin: 'İngiliz lüks SUV', renk: '#3b4a3a', x0: 56, x1: 436, wr: 33, wx: [144, 371], bot: 123, belt: 58, roofY: 12, rx2: 318, ax: 362, deck: 54, hood: 66, tail: 'suv', jant: 'y5', kapi: 4, krom: true, rail: true,
     not: 'Şantiyeye de, yalıya da. Liman ziyaretlerinde gümrük beklemesi −1 gün.', fiyat: '14.800.000 ₺', itibar: 5, tur: 'oyun' },
   { id: 'porsa', ad: 'Porşa 919 Turbo S · Altın Seri', esin: 'Alman spor coupe', renk: '#a3211f', x0: 48, x1: 447, wr: 28, wx: [143, 359], bot: 138, belt: 84, roofY: 38, rx1: 206, rx2: 272, cx: 182, ax: 330, deck: 78, hood: 96, tail: 'fast', jant: 'y10', kapi: 2, kal: '#f2c230', spor: true, premium: true,
-    not: 'Altın kaliper, özel kırmızı. Garajda ve ligde görünür; itibar +%8. Oyunla: 100 kontrat rozeti.', fiyat: '99,99 ₺', itibar: 5, tur: 'premium' },
+    not: 'Satılmaz, kazanılır: 100 kontratı zamanında teslim et. Altın kaliper, özel kırmızı; itibar +%8.', fiyat: '100 kontrat rozeti', itibar: 5, tur: 'odul' },
 ];
 
 function araba(m) {
@@ -378,7 +378,7 @@ const UCAKLAR = [
   { id: 'a33', ad: 'Erbus A33F', esin: 'Geniş gövde kargo (A330 sınıfı)', x0: 40, x1: 670, D: 60, nose: 86, tl: 150, mot: 'kanat2', kuyruk: 'normal', kargo: true, buyuk: true,
     not: '65 ton, Uzak Doğu menzili. Elektronik ve ilaç kontratları.', fiyat: '96.000.000 ₺', tur: 'oyun', stat: { kap: 4, hiz: 5, gider: 4, itibar: 4 } },
   { id: 'b74', ad: 'Boeng 74F Jumbo · Altın Seri', esin: '4 motorlu jumbo kargo (747 sınıfı)', x0: 24, x1: 684, D: 64, nose: 94, tl: 160, mot: 'kanat4', kuyruk: 'normal', kargo: true, hump: true, premium: true,
-    not: 'Burnu açılır, 130 ton. Kıtalararası dev kontratlar. Premium kilidi: Lv.8 öncesi açar; Lv.8’de oyun parasıyla da alınır.', fiyat: '399,99 ₺', tur: 'premium', stat: { kap: 5, hiz: 5, gider: 5, itibar: 5 } },
+    not: 'Burnu açılır, 130 ton. Kıtalararası dev kontratlar ve uzun parça (türbin kanadı, makine) taşır.', fiyat: '1.250.000.000 ₺ · Lv.8', tur: 'oyun', stat: { kap: 5, hiz: 5, gider: 5, itibar: 5 } },
   { id: 'ses', ad: 'Sesna Sitasyon X', esin: 'Orta boy iş jeti', x0: 170, x1: 590, D: 32, nose: 64, tl: 90, mot: 'arka', kuyruk: 'T', jet: true, pencere: 6,
     not: 'Avrupa içi fuar ve müşteri ziyareti. Yurt dışı kontrat süresi −1 gün.', fiyat: '22.000.000 ₺', tur: 'oyun', stat: { kap: 1, hiz: 5, gider: 3, itibar: 4 } },
   { id: 'gal', ad: 'Galfstrim G70', esin: 'Uzun menzil iş jeti', x0: 80, x1: 650, D: 40, nose: 82, tl: 120, mot: 'arka', kuyruk: 'T', jet: true, pencere: 9,
@@ -389,89 +389,124 @@ function ucak(m, firma, renk) {
   const p = U('u');
   const F = firma.toLocaleUpperCase('tr-TR');
   const { x0, x1, D, nose: nl, tl } = m;
-  const cy = m.hump ? 96 : 112, t = cy - D / 2, b = cy + D / 2, L = x1 - x0;
+  const cy = m.hump ? 104 : 110, t = cy - D / 2, b = cy + D / 2, L = x1 - x0;
   const c = m.premium ? '#0f1b2e' : renk, altin = '#e2b65c';
-  const g = `M${x0} ${f(t + D * 0.2)} L${x1 - nl} ${t} C${f(x1 - nl * 0.45)} ${t} ${f(x1 - nl * 0.08)} ${f(cy - D * 0.3)} ${x1} ${f(cy + D * 0.04)} C${x1 + 1} ${f(cy + D * 0.34)} ${f(x1 - nl * 0.3)} ${b} ${f(x1 - nl * 0.95)} ${b} L${x0 + tl} ${b} C${f(x0 + tl * 0.5)} ${b} ${f(x0 + tl * 0.15)} ${f(cy - D * 0.02)} ${x0} ${f(t + D * 0.34)} Z`;
+  const g = `M${x0} ${f(t + D * 0.24)} L${f(x0 + tl * 0.9)} ${t} L${x1 - nl} ${t} C${f(x1 - nl * 0.5)} ${t} ${f(x1 - nl * 0.2)} ${f(cy - D * 0.3)} ${f(x1 - nl * 0.05)} ${f(cy - D * 0.1)} Q${x1} ${f(cy + D * 0.04)} ${f(x1 - nl * 0.05)} ${f(cy + D * 0.18)} C${f(x1 - nl * 0.22)} ${b} ${f(x1 - nl * 0.6)} ${b} ${x1 - nl} ${b} L${x0 + tl} ${b} C${f(x0 + tl * 0.55)} ${b} ${f(x0 + tl * 0.2)} ${f(cy + D * 0.06)} ${x0} ${f(t + D * 0.38)} Z`;
   let d = ortakDefs(p);
-  d += LG(p + 'f', [[0, '#ffffff'], [0.5, '#eef1f5'], [0.8, '#c9d0da'], [1, '#97a2b1']]);
-  d += LG(p + 'w', [[0, '#dfe5ec'], [1, '#7f8a9a']]);
-  d += BOYA(p + 'e', c, 0.4);
+  d += LG(p + 'f', [[0, '#d7dee7'], [0.1, '#ffffff'], [0.32, '#f3f5f8'], [0.7, '#d6dce4'], [1, '#8c97a6']]);
+  d += LG(p + 'w', [[0, '#e3e8ee'], [0.5, '#b4bdc9'], [1, '#77839397']], 0.3, 1);
+  d += LG(p + 'wu', [[0, '#9aa5b4'], [1, '#c9d1db']], 0.2, 1);
+  d += BOYA(p + 'e', m.jet ? '#e9edf2' : c, 0.45);
+  d += BOYA(p + 'fin', c, 0.35);
   d += LG(p + 'sky', [[0, '#2f5f93'], [0.65, '#7fa9d3'], [1, '#b8d2ea']]);
-  d += `<clipPath id="${p}cl"><path d="${g}"/></clipPath>`;
   d += RG(p + 'bulut', [[0, '#ffffff', 0.75], [0.6, '#ffffff', 0.35], [1, '#ffffff', 0]]);
+  d += RG(p + 'gunes', [[0, '#fff6dc', 0.9], [0.3, '#ffe7b0', 0.35], [1, '#ffe7b0', 0]]);
+  d += `<clipPath id="${p}cl"><path d="${g}"/></clipPath>`;
   let s = `<defs>${d}</defs>`;
-  s += R(0, 0, 700, 230, `url(#${p}sky)`);
-  s += `<ellipse cx="150" cy="212" rx="230" ry="30" fill="url(#${p}bulut)"/><ellipse cx="420" cy="226" rx="200" ry="22" fill="url(#${p}bulut)"/><ellipse cx="590" cy="34" rx="150" ry="14" fill="url(#${p}bulut)" opacity=".6"/>`;
-  /* kuyruk */
-  const fh = D * (m.jet ? 1.5 : 1.3);
-  const fin = `M${x0 + tl * 1.15} ${t + 1} Q${x0 + tl * 0.85} ${t - 2} ${x0 + tl * 0.5} ${f(t - fh * 0.55)} L${f(x0 + tl * 0.3)} ${f(t - fh)} L${f(x0 + tl * 0.08)} ${f(t - fh)} L${x0 + 2} ${f(t + D * 0.22)} Z`;
-  s += PA(fin, `url(#${p}e)`);
+  s += R(0, 0, 700, 230, `url(#${p}sky)`) + C(640, 30, 90, `url(#${p}gunes)`);
+  s += `<ellipse cx="150" cy="214" rx="230" ry="30" fill="url(#${p}bulut)"/><ellipse cx="430" cy="228" rx="200" ry="22" fill="url(#${p}bulut)"/><ellipse cx="560" cy="160" rx="120" ry="10" fill="url(#${p}bulut)" opacity=".5"/>`;
+  s += `<g transform="rotate(-2.5 350 ${cy})">`;
+  /* kanat geometrisi */
+  const wl = x0 + L * (m.jet ? 0.6 : 0.56), ch = L * (m.jet ? 0.15 : 0.17);
+  const rY = cy + D * 0.26, tipY = cy + D * (m.jet ? 1.25 : 1.65);
+  const tipL = wl - ch * 1.35, tipT = tipL - ch * 0.3;
+  /* uzak kanat ve uzak yatay stabilize (üstte, gövdenin arkasında) */
+  s += PL([[wl - ch * 0.15, t + 6], [wl - ch * 1.1, t - D * 0.5], [wl - ch * 1.3, t - D * 0.5], [wl - ch * 0.95, t + 6]], '#8f9aab');
+  if (m.kuyruk !== 'T') s += PL([[x0 + tl * 0.55, t + D * 0.25], [x0 + tl * 0.12, t - D * 0.22], [x0 + tl * 0.0, t - D * 0.22], [x0 + tl * 0.22, t + D * 0.3]], '#8f9aab');
+  /* dikey kuyruk */
+  const fh = D * (m.jet ? 1.45 : 1.3);
+  const fin = `M${f(x0 + tl * 1.25)} ${t + 1} Q${f(x0 + tl * 0.92)} ${t - 1} ${f(x0 + tl * 0.62)} ${f(t - fh * 0.45)} L${f(x0 + tl * 0.38)} ${f(t - fh)} Q${f(x0 + tl * 0.24)} ${f(t - fh - 3)} ${f(x0 + tl * 0.1)} ${f(t - fh)} L${x0 + 2} ${f(t + D * 0.24)} Z`;
+  s += PA(fin, `url(#${p}fin)`);
   s += `<clipPath id="${p}fc"><path d="${fin}"/></clipPath><g clip-path="url(#${p}fc)">`;
-  s += PA(`M${x0} ${f(t - fh * 0.15)} L${x0 + tl} ${f(t - fh * 0.75)} L${x0 + tl} ${f(t - fh * 0.62)} L${x0} ${f(t - fh * 0.02)} Z`, altin);
+  s += PA(`M${x0 - 10} ${f(t - fh * 0.1)} L${x0 + tl} ${f(t - fh * 0.78)} L${x0 + tl} ${f(t - fh * 0.66)} L${x0 - 10} ${f(t + fh * 0.02)} Z`, altin);
+  s += PA(`M${f(x0 + tl * 0.28)} ${f(t - fh)} L${f(x0 + tl * 0.2)} ${f(t + D * 0.2)}`, 'none', 'stroke="#000" stroke-opacity=".25" stroke-width="1"');
   s += `</g>`;
-  s += T(x0 + tl * 0.34, t - fh * 0.38, F.slice(0, 1), { fs: D * 0.62, fw: 900, a: 'middle' });
-  if (m.kuyruk === 'T') s += PA(`M${f(x0 + tl * 0.02)} ${f(t - fh + 1)} L${f(x0 + tl * 0.42)} ${f(t - fh - 2)} L${f(x0 + tl * 0.46)} ${f(t - fh + 3)} L${f(x0 + tl * 0.06)} ${f(t - fh + 5)} Z`, `url(#${p}w)`);
-  else s += PA(`M${f(x0 + tl * 0.7)} ${f(cy - D * 0.12)} L${f(x0 + tl * 0.1)} ${f(t - D * 0.12)} L${x0 - 6} ${f(t - D * 0.08)} L${f(x0 + tl * 0.38)} ${f(cy + D * 0.02)} Z`, '#8d98a8');
+  s += T(x0 + tl * 0.4, t - fh * 0.36, F.slice(0, 1), { fs: D * 0.6, fw: 900, a: 'middle' });
+  if (m.kuyruk === 'T') {
+    const ty = t - fh;
+    s += PL([[x0 + tl * 0.4, ty], [x0 + tl * 0.02, ty - D * 0.22], [x0 - tl * 0.06, ty - D * 0.22], [x0 + tl * 0.06, ty + 1]], '#8f9aab');
+    s += PA(`M${f(x0 + tl * 0.0)} ${f(ty + 1)} Q${f(x0 + tl * 0.25)} ${f(ty - 4)} ${f(x0 + tl * 0.5)} ${f(ty + 1)} Q${f(x0 + tl * 0.25)} ${f(ty + 5)} ${f(x0 + tl * 0.0)} ${f(ty + 1)}Z`, `url(#${p}e)`);
+    s += PL([[x0 + tl * 0.44, ty + 2], [x0 + tl * 0.04, ty + D * 0.3], [x0 - tl * 0.1, ty + D * 0.3], [x0 + tl * 0.08, ty + 3]], `url(#${p}w)`, 'stroke="#6e7a8a" stroke-width=".5"');
+  }
   /* gövde */
   s += PA(g, `url(#${p}f)`);
   if (m.hump) {
-    const xh = x1 - L * 0.36;
-    s += PA(`M${f(x1 - nl * 0.3)} ${f(t + D * 0.14)} C${f(x1 - nl * 0.55)} ${f(t - D * 0.2)} ${f(x1 - nl * 1.05)} ${f(t - D * 0.27)} ${f(x1 - nl * 1.5)} ${f(t - D * 0.27)} L${f(xh)} ${f(t - D * 0.25)} C${f(xh - 30)} ${f(t - D * 0.23)} ${f(xh - 46)} ${t + 1} ${f(xh - 70)} ${t + 2} Z`, `url(#${p}f)`);
+    const xh = x1 - L * 0.37;
+    s += PA(`M${f(x1 - nl * 0.3)} ${f(t + D * 0.16)} C${f(x1 - nl * 0.52)} ${f(t - D * 0.2)} ${f(x1 - nl * 1.0)} ${f(t - D * 0.28)} ${f(x1 - nl * 1.45)} ${f(t - D * 0.28)} L${f(xh)} ${f(t - D * 0.26)} C${f(xh - 30)} ${f(t - D * 0.24)} ${f(xh - 46)} ${t + 1} ${f(xh - 72)} ${t + 2} Z`, `url(#${p}f)`);
   }
   s += `<g clip-path="url(#${p}cl)">`;
   if (m.kargo) {
-    s += PA(`M${x0} ${f(cy + D * 0.26)} C${x0 + L * 0.3} ${f(cy + D * 0.3)} ${x0 + L * 0.7} ${f(cy + D * 0.2)} ${x1 + 10} ${f(cy + D * 0.12)} V${b + 20} H${x0} Z`, c);
-    s += PA(`M${x0} ${f(cy + D * 0.2)} C${x0 + L * 0.3} ${f(cy + D * 0.24)} ${x0 + L * 0.7} ${f(cy + D * 0.14)} ${x1 + 10} ${f(cy + D * 0.06)}`, 'none', `stroke="${altin}" stroke-width="${f(D * 0.05)}"`);
+    s += PA(`M${x0} ${f(cy + D * 0.28)} C${x0 + L * 0.3} ${f(cy + D * 0.32)} ${x0 + L * 0.7} ${f(cy + D * 0.22)} ${x1 + 10} ${f(cy + D * 0.12)} V${b + 20} H${x0} Z`, `url(#${p}fin)`);
+    s += PA(`M${x0} ${f(cy + D * 0.22)} C${x0 + L * 0.3} ${f(cy + D * 0.26)} ${x0 + L * 0.7} ${f(cy + D * 0.16)} ${x1 + 10} ${f(cy + D * 0.06)}`, 'none', `stroke="${altin}" stroke-width="${f(D * 0.045)}"`);
   } else {
-    s += PA(`M${x0} ${f(cy + D * 0.2)} C${x0 + L * 0.4} ${f(cy + D * 0.22)} ${x0 + L * 0.7} ${f(cy + D * 0.16)} ${x1 + 10} ${f(cy + D * 0.1)}`, 'none', `stroke="${c}" stroke-width="${f(D * 0.16)}"`);
-    s += PA(`M${x0} ${f(cy + D * 0.08)} C${x0 + L * 0.4} ${f(cy + D * 0.1)} ${x0 + L * 0.7} ${f(cy + D * 0.04)} ${x1 + 10} ${f(cy - D * 0.02)}`, 'none', `stroke="${altin}" stroke-width="${f(D * 0.04)}"`);
+    s += PA(`M${x0} ${f(cy + D * 0.24)} C${x0 + L * 0.4} ${f(cy + D * 0.26)} ${x0 + L * 0.7} ${f(cy + D * 0.2)} ${x1 + 10} ${f(cy + D * 0.14)}`, 'none', `stroke="${c}" stroke-width="${f(D * 0.14)}"`);
+    s += PA(`M${x0} ${f(cy + D * 0.13)} C${x0 + L * 0.4} ${f(cy + D * 0.15)} ${x0 + L * 0.7} ${f(cy + D * 0.09)} ${x1 + 10} ${f(cy + D * 0.03)}`, 'none', `stroke="${altin}" stroke-width="${f(D * 0.035)}"`);
   }
-  s += R(x0, t, L, D * 0.08, '#fff', 'opacity=".7"');
+  s += R(x0, t + D * 0.1, L, D * 0.05, '#fff', 'opacity=".9"');
+  for (let i = 1; i < 9; i++) s += R(x0 + tl + ((L - tl - nl) * i) / 9, t, 0.7, D, '#5b6676', 'opacity=".12"');
+  s += PA(`M${f(x1 - nl * 0.16)} ${f(cy - D * 0.36)} Q${f(x1 - nl * 0.24)} ${f(cy)} ${f(x1 - nl * 0.16)} ${f(cy + D * 0.36)}`, 'none', 'stroke="#5b6676" stroke-opacity=".35" stroke-width=".8"');
   s += `</g>`;
-  /* kokpit, pencere, kapı */
-  const kpy = m.hump ? t - D * 0.12 : t + D * 0.2;
-  const kx = m.hump ? x1 - nl * 0.62 : x1 - nl * 0.42;
-  s += PL([[kx, kpy], [kx + D * 0.42, kpy + D * 0.03], [kx + D * 0.55, kpy + D * 0.16], [kx + D * 0.08, kpy + D * 0.15]], `url(#${p}cm)`);
-  s += PL([[kx - D * 0.36, kpy], [kx - D * 0.06, kpy], [kx - D * 0.02, kpy + D * 0.15], [kx - D * 0.36, kpy + D * 0.15]], `url(#${p}cm)`);
+  /* karın kaplaması */
+  s += `<ellipse cx="${f(wl - ch * 0.45)}" cy="${f(b - D * 0.02)}" rx="${f(ch * 0.85)}" ry="${f(D * 0.13)}" fill="#c3cbd6"/>`;
+  /* kokpit */
+  const [k1, k2, k3, k4] = m.hump ? [[x1 - nl * 0.8, t - D * 0.2], [x1 - nl * 0.56, t - D * 0.18], [x1 - nl * 0.47, t - D * 0.06], [x1 - nl * 0.78, t - D * 0.07]] : [[x1 - nl * 0.47, cy - D * 0.29], [x1 - nl * 0.2, cy - D * 0.26], [x1 - nl * 0.1, cy - D * 0.13], [x1 - nl * 0.45, cy - D * 0.15]];
+  s += PL([k1, k2, k3, k4], `url(#${p}cm)`, 'stroke="#2a3442" stroke-width=".6"');
+  for (const fr of [0.3, 0.55, 0.78]) s += PA(`M${f(k1[0] + (k2[0] - k1[0]) * fr)} ${f(k1[1] + (k2[1] - k1[1]) * fr)} L${f(k4[0] + (k3[0] - k4[0]) * fr)} ${f(k4[1] + (k3[1] - k4[1]) * fr)}`, 'none', 'stroke="#e9edf2" stroke-width="1.6"');
+  s += PL([[k1[0] + 3, k1[1] + 1.5], [k1[0] + (k2[0] - k1[0]) * 0.25, k1[1] + 1], [k1[0] + 2, k4[1] - 1]], '#fff', 'opacity=".35"');
+  /* pencereler ve kapılar */
+  const kapi = (x, y, w, h) => R(x, y, w, h, 'none', `rx="${f(Math.min(w, h) * 0.25)}" stroke="#7d8898" stroke-width=".9"`) + R(x + w * 0.7, y + h * 0.45, w * 0.18, 1.6, '#7d8898');
   if (m.jet) {
-    for (let i = 0; i < m.pencere; i++) if (x1 - nl - 26 - i * D * 0.95 > x0 + tl * 1.05 + D * 1.9) s += `<ellipse cx="${f(x1 - nl - 26 - i * D * 0.95)}" cy="${f(cy - D * 0.08)}" rx="${f(D * 0.19)}" ry="${f(D * 0.15)}" fill="url(#${p}cm)" stroke="#aeb7c3" stroke-width=".8"/>`;
-    s += R(x1 - nl - 4, t + D * 0.15, D * 0.4, D * 0.62, 'none', 'rx="3" stroke="#8b96a6" stroke-width="1"');
-    s += T(x1 - nl - D * 0.6, cy + D * 0.32, KISA(F, 24), { fs: D * 0.17, fw: 800, f: c, ls: 1.5, a: 'end' });
+    const son = x0 + tl * 1.05 + D * 1.9;
+    for (let i = 0; i < m.pencere; i++) { const wx = x1 - nl - D * 0.85 - i * D * 0.9; if (wx > son) s += `<ellipse cx="${f(wx)}" cy="${f(cy - D * 0.06)}" rx="${f(D * 0.15)}" ry="${f(D * 0.13)}" fill="url(#${p}cm)" stroke="#c3cbd6" stroke-width="1.2"/>`; }
+    s += kapi(x1 - nl - 2, t + D * 0.14, D * 0.36, D * 0.6);
+    s += T(x1 - nl - D * 0.7, cy + D * 0.34, KISA(F, 24), { fs: D * 0.16, fw: 800, f: c, ls: 1.5, a: 'end' });
   } else {
-    s += R(x1 - nl - 6, t + D * 0.18, D * 0.24, D * 0.42, 'none', 'rx="2" stroke="#8b96a6" stroke-width="1"');
-    s += R(x1 - nl - D * 1.55, t + D * 0.12, D * 1.15, D * 0.6, 'none', 'rx="2" stroke="#8b96a6" stroke-width="1"');
-    s += T(x0 + L * 0.47, cy - D * 0.02, F, { fs: Math.min(D * 0.32, (L * 0.46) / Math.max(8, F.length) * 1.65), fw: 900, f: c, a: 'middle', ls: 1.5 });
-    s += T(x0 + L * 0.47, cy + D * 0.15, 'AIR CARGO · HAVA KARGO', { fs: D * 0.12, fw: 700, f: c, a: 'middle', ls: 3, op: 0.75 });
+    s += kapi(x1 - nl - 4, t + D * 0.16, D * 0.22, D * 0.44);
+    s += kapi(x1 - nl - D * 1.6, t + D * 0.1, D * 1.15, D * 0.58);
+    s += kapi(x0 + tl + D * 0.3, t + D * 0.2, D * 0.2, D * 0.4);
+    if (m.hump) s += PA(`M${f(x1 - nl * 0.28)} ${f(t - D * 0.12)} Q${f(x1 - nl * 0.18)} ${f(cy)} ${f(x1 - nl * 0.3)} ${f(b - 2)}`, 'none', 'stroke="#7d8898" stroke-width=".9" stroke-dasharray="3 2"');
+    s += T(x0 + L * 0.46, cy - D * 0.02, F, { fs: Math.min(D * 0.3, ((L * 0.44) / Math.max(8, F.length)) * 1.65), fw: 900, f: c, a: 'middle', ls: 1.5 });
+    s += T(x0 + L * 0.46, cy + D * 0.15, 'AIR CARGO · HAVA KARGO', { fs: D * 0.11, fw: 700, f: c, a: 'middle', ls: 3, op: 0.75 });
   }
-  s += T(x0 + tl * 0.95, b - D * 0.12, m.jet ? 'TC-PTR' : 'TC-DTP', { fs: D * 0.15, fw: 800, f: m.jet ? '#6c7787' : '#fff' });
-  /* kanat ve motor */
-  const wl = x0 + L * (m.jet ? 0.58 : 0.55), ch = L * (m.jet ? 0.15 : 0.17);
-  const rY = cy + D * 0.28, tipY = cy + D * (m.jet ? 1.2 : 1.6);
-  const tipL = wl - ch * 1.35, tipT = tipL - ch * 0.32;
-  const kanat = [[wl, rY], [wl - ch, rY + D * 0.08], [tipT, tipY + 2], [tipL, tipY]];
-  const motor = (fr, k = 1) => {
-    const lx = wl + (tipL - wl) * fr, ly = rY + (tipY - rY) * fr;
-    const nh = D * (m.buyuk || m.hump ? 0.62 : 0.5) * k, nlen = nh * 2.2;
-    const fx = lx + nlen * 0.55, rx = lx - nlen * 0.45, my = ly + nh * 0.62;
-    let e = PL([[lx - 4, ly], [lx + nlen * 0.25, ly], [lx + nlen * 0.1, my - nh * 0.3], [lx - 14, my - nh * 0.3]], '#a8b2bf');
-    e += PA(`M${f(fx)} ${f(my - nh / 2)} L${f(rx + nh * 0.25)} ${f(my - nh * 0.42)} Q${f(rx)} ${f(my)} ${f(rx + nh * 0.25)} ${f(my + nh * 0.42)} L${f(fx)} ${f(my + nh / 2)} Z`, `url(#${p}e)`);
-    e += `<ellipse cx="${f(fx)}" cy="${f(my)}" rx="${f(nh * 0.17)}" ry="${f(nh / 2)}" fill="url(#${p}kr)"/><ellipse cx="${f(fx + 1)}" cy="${f(my)}" rx="${f(nh * 0.1)}" ry="${f(nh * 0.4)}" fill="#14181e"/>`;
-    e += PA(`M${f(rx + nh * 0.1)} ${f(my - nh * 0.2)} L${f(rx - nh * 0.35)} ${f(my)} L${f(rx + nh * 0.1)} ${f(my + nh * 0.2)} Z`, '#5d6878');
-    e += PA(`M${f(fx - 4)} ${f(my - nh * 0.32)} H${f(rx + nh * 0.4)}`, 'none', 'stroke="#fff" stroke-opacity=".3" stroke-width="2"');
+  s += T(x0 + tl * 0.98, b - D * 0.14, m.jet ? 'TC-PTR' : 'TC-DTP', { fs: D * 0.14, fw: 800, f: m.jet ? '#6c7787' : '#fff' });
+  /* yakın yatay stabilize */
+  if (m.kuyruk !== 'T') s += PL([[x0 + tl * 0.66, cy + D * 0.02], [x0 + tl * 0.22, cy + D * 0.1], [x0 - tl * 0.02, cy + D * 0.62], [x0 + tl * 0.14, cy + D * 0.6]], `url(#${p}w)`, 'stroke="#6e7a8a" stroke-width=".5"');
+  /* motor */
+  const motor = (fx, my, nh) => {
+    const nlen = nh * 2.3, rx = fx - nlen;
+    let e = PA(`M${f(fx)} ${f(my - nh / 2)} C${f(fx - nlen * 0.35)} ${f(my - nh * 0.55)} ${f(rx + nlen * 0.28)} ${f(my - nh * 0.46)} ${f(rx + nlen * 0.12)} ${f(my - nh * 0.34)} L${f(rx + nlen * 0.12)} ${f(my + nh * 0.34)} C${f(rx + nlen * 0.28)} ${f(my + nh * 0.46)} ${f(fx - nlen * 0.35)} ${f(my + nh * 0.55)} ${f(fx)} ${f(my + nh / 2)} Z`, `url(#${p}e)`);
+    e += PA(`M${f(rx + nlen * 0.13)} ${f(my - nh * 0.27)} L${f(rx + nlen * 0.01)} ${f(my - nh * 0.17)} L${f(rx + nlen * 0.01)} ${f(my + nh * 0.17)} L${f(rx + nlen * 0.13)} ${f(my + nh * 0.27)} Z`, '#6b7686');
+    e += PA(`M${f(rx + nlen * 0.02)} ${f(my - nh * 0.12)} Q${f(rx - nlen * 0.1)} ${f(my)} ${f(rx + nlen * 0.02)} ${f(my + nh * 0.12)} Z`, '#3a414b');
+    e += PA(`M${f(fx - nlen * 0.5)} ${f(my - nh * 0.5)} V${f(my + nh * 0.5)}`, 'none', 'stroke="#000" stroke-opacity=".22" stroke-width=".8"');
+    e += PA(`M${f(fx - 3)} ${f(my - nh * 0.33)} C${f(fx - nlen * 0.35)} ${f(my - nh * 0.38)} ${f(rx + nlen * 0.4)} ${f(my - nh * 0.32)} ${f(rx + nlen * 0.2)} ${f(my - nh * 0.24)}`, 'none', 'stroke="#fff" stroke-opacity=".4" stroke-width="2"');
+    if (m.jet) e += PA(`M${f(fx - 4)} ${f(my + nh * 0.05)} H${f(rx + nlen * 0.25)}`, 'none', `stroke="${c}" stroke-width="${f(nh * 0.14)}"`);
+    e += `<ellipse cx="${f(fx)}" cy="${f(my)}" rx="${f(nh * 0.13)}" ry="${f(nh / 2)}" fill="url(#${p}kr)"/><ellipse cx="${f(fx + 0.8)}" cy="${f(my)}" rx="${f(nh * 0.07)}" ry="${f(nh * 0.4)}" fill="#14181e"/>`;
     return e;
   };
+  const kanatMotor = (fr, k = 1) => {
+    const lx = wl + (tipL - wl) * fr, ly = rY + (tipY - rY) * fr;
+    const nh = D * (m.buyuk || m.hump ? 0.6 : 0.5) * k, fx = lx + nh * 1.35, my = ly + nh * 0.58;
+    return PL([[lx + 4, ly - 1], [lx - nh * 0.9, ly + 2], [lx - nh * 0.6, my - nh * 0.3], [fx - nh * 0.9, my - nh * 0.4]], '#9aa5b4') + motor(fx, my, nh);
+  };
   if (m.mot === 'arka') {
-    const ex = x0 + tl * 1.05, ey = t + D * 0.2, nh = D * 0.55, nlen = D * 1.7;
-    s += PL([[ex + nlen * 0.3, ey + nh * 0.4], [ex + nlen * 0.55, ey + nh * 0.4], [ex + nlen * 0.5, cy], [ex + nlen * 0.3, cy]], '#a8b2bf');
-    s += PA(`M${f(ex + nlen)} ${f(ey - nh / 2)} C${f(ex + nlen * 0.5)} ${f(ey - nh * 0.56)} ${f(ex + nh * 0.4)} ${f(ey - nh * 0.42)} ${f(ex + nh * 0.1)} ${f(ey - nh * 0.3)} L${f(ex + nh * 0.1)} ${f(ey + nh * 0.3)} C${f(ex + nh * 0.4)} ${f(ey + nh * 0.42)} ${f(ex + nlen * 0.5)} ${f(ey + nh * 0.56)} ${f(ex + nlen)} ${f(ey + nh / 2)} Z`, `url(#${p}f)`, 'stroke="#8d98a8" stroke-width=".8"');
-    s += PA(`M${f(ex + nh * 0.1)} ${f(ey - nh * 0.22)} L${f(ex - nh * 0.3)} ${f(ey)} L${f(ex + nh * 0.1)} ${f(ey + nh * 0.22)} Z`, '#5d6878');
-    s += PA(`M${f(ex + nlen - 2)} ${f(ey - nh * 0.3)} H${f(ex + nh * 0.6)}`, 'none', `stroke="${c}" stroke-width="${f(nh * 0.16)}"`);
-    s += `<ellipse cx="${f(ex + nlen)}" cy="${f(ey)}" rx="${f(nh * 0.14)}" ry="${f(nh / 2)}" fill="url(#${p}kr)"/>`;
-  } else if (m.mot === 'kanat4') s += motor(0.66, 0.92);
-  s += PL(kanat, `url(#${p}w)`, 'stroke="#6e7a8a" stroke-width=".6"');
-  s += PA(`M${f(tipL)} ${f(tipY)} L${f(tipL - ch * 0.12)} ${f(tipY - D * 0.42)} L${f(tipL - ch * 0.26)} ${f(tipY - D * 0.42)} L${f(tipT)} ${f(tipY + 2)} Z`, m.jet || m.premium ? c : `url(#${p}w)`);
-  s += PA(`M${wl - ch * 0.15} ${rY + 3} L${f(tipL + 6)} ${f(tipY - 1)}`, 'none', 'stroke="#fff" stroke-opacity=".45" stroke-width="1.5"');
-  if (m.mot !== 'arka') s += motor(m.mot === 'kanat4' ? 0.3 : 0.36);
+    const nh = D * 0.55, fx = x0 + tl * 1.05 + D * 1.75, my = t + D * 0.2;
+    s += PL([[fx - nh * 2.2, my + nh * 0.3], [fx - nh * 0.8, my + nh * 0.3], [fx - nh * 1.0, cy + D * 0.1], [fx - nh * 1.9, cy + D * 0.1]], '#aab3bf');
+    s += motor(fx, my, nh);
+  } else if (m.mot === 'kanat4') s += kanatMotor(0.68, 0.9);
+  /* yakın kanat */
+  const kanat = [[wl, rY], [wl - ch, rY + D * 0.07], [tipT, tipY + 2], [tipL, tipY]];
+  s += PL(kanat, `url(#${p}wu)`, 'stroke="#6e7a8a" stroke-width=".6"');
+  s += PL([[wl, rY], [wl - ch * 0.35, rY + D * 0.03], [tipL - ch * 0.08, tipY + 0.5], [tipL, tipY]], `url(#${p}w)`);
+  s += PA(`M${wl} ${rY} L${f(tipL)} ${f(tipY)}`, 'none', 'stroke="#fff" stroke-opacity=".7" stroke-width="1.4"');
+  for (const fr of [0.22, 0.45, 0.68]) {
+    const ex = wl - ch + (tipT - (wl - ch)) * fr, ey = rY + D * 0.07 + (tipY + 2 - (rY + D * 0.07)) * fr;
+    s += PA(`M${f(ex + 10)} ${f(ey - 3)} L${f(ex - 10)} ${f(ey + 3)}`, 'none', 'stroke="#8d98a8" stroke-width="3.2" stroke-linecap="round"');
+  }
+  s += PA(`M${f(tipL)} ${f(tipY)} L${f(tipL - ch * 0.1)} ${f(tipY - D * 0.45)} L${f(tipL - ch * 0.22)} ${f(tipY - D * 0.45)} L${f(tipT)} ${f(tipY + 2)} Z`, `url(#${p}fin)`);
+  s += C(tipL - 1, tipY + 1, 2.2, '#ff3b30') + C(tipL - 1, tipY + 1, 5, '#ff3b30', 'opacity=".25"');
+  if (m.mot !== 'arka') s += kanatMotor(m.mot === 'kanat4' ? 0.3 : 0.36);
+  s += C(wl - ch * 0.4, t - 0.5, 1.8, '#ff3b30') + C(wl - ch * 0.4, b + 0.5, 1.8, '#ff3b30');
+  s += `</g>`;
   return svg('0 0 700 230', s);
 }
 
@@ -482,7 +517,7 @@ const GEMILER = [
   { id: 'pan', ad: 'Panamaks · 4.500 TEU', esin: 'Ana hat konteyner gemisi', xs: 90, xb: 820, hd: 38, kat: 5, cw: 21, ad2: 'M/V ANADOLU YILDIZI',
     not: 'Kuzey Avrupa ve Kızıldeniz hattı. Kiralık yer (slot) yerine kendi gemin: TEU başı navlun −%55.', fiyat: '1.650.000.000 ₺', tur: 'oyun', stat: { kap: 4, hiz: 3, gider: 4, itibar: 5 } },
   { id: 'ulcv', ad: 'Ultra · 20.000 TEU · Altın Seri', esin: 'Dev Uzak Doğu gemisi', xs: 36, xb: 872, hd: 46, kat: 7, cw: 15.5, ayri: true, ad2: 'M/V İSTANBUL',
-    not: 'Şanghay–İstanbul hattı. Sezonun en büyük kontratları. Premium: kalıcı 2. gemi rıhtımı + bu gemi; Lv.10’da oyunla da alınır.', fiyat: '799,99 ₺', tur: 'premium', premium: true, stat: { kap: 5, hiz: 3, gider: 5, itibar: 5 } },
+    not: 'Şanghay–İstanbul hattı. Sezonun en büyük kontratları; kendi rıhtımını kiralaman gerekir.', fiyat: '6.800.000.000 ₺ · Lv.10', tur: 'oyun', premium: true, stat: { kap: 5, hiz: 3, gider: 5, itibar: 5 } },
 ];
 const KONT = ['#a3492a', '#2f5d8a', '#3e7d5a', '#c29a45', '#7c838e', '#8f3a2c', '#2c6e7a', '#5a4a8a', '#b8b2a6', '#d0d4da'];
 function gemi(m, firma, renk) {
