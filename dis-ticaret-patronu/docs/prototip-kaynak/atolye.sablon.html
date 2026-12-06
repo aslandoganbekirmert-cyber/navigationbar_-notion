@@ -12,10 +12,10 @@ header{position:sticky;top:0;z-index:5;background:rgba(6,11,20,.88);backdrop-fil
 .ust{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .logo{font-weight:900;letter-spacing:.5px}.logo small{display:block;color:var(--a);font-size:11px;letter-spacing:2.5px;font-weight:800}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-nav a{color:var(--m);text-decoration:none;font-weight:700;font-size:13px;padding:6px 10px;border-radius:99px}
+nav a{color:var(--m);text-decoration:none;font-weight:700;font-size:12.5px;padding:6px 7px;border-radius:99px}
 nav a:hover{color:var(--t);background:#14213a}
 .firma{display:flex;gap:8px;align-items:center}
-.firma input{background:#0b1424;border:1px solid var(--c);color:var(--t);border-radius:10px;padding:7px 10px;font:inherit;font-weight:700;width:210px}
+.firma input{background:#0b1424;border:1px solid var(--c);color:var(--t);border-radius:10px;padding:7px 10px;font:inherit;font-weight:700;width:180px}
 .renk{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
 .renk.on{border-color:var(--a)}
 main{max-width:1240px;margin:0 auto;padding:10px 20px 80px}
@@ -70,7 +70,7 @@ p.a{color:var(--m);margin:4px 0 0;max-width:860px}
 .ilke .hayir{border-color:#4a2a2a}.ilke .hayir b{color:#ff9d8f}
 table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13.5px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #1b2840}th{color:var(--m);font-size:12px;font-weight:800}
-td.s{text-align:right;font-variant-numeric:tabular-nums}
+td.s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dip{color:var(--m);font-size:12.5px;margin-top:10px}
 @media (max-width:860px){.ofis{grid-template-columns:1fr}.izgara.genis{grid-template-columns:1fr}nav{display:none}}
 </style>
@@ -79,7 +79,7 @@ td.s{text-align:right;font-variant-numeric:tabular-nums}
 <header><div class="ust">
   <div class="logo">DIŞ TİCARET PATRONU<small>MODEL VE MAĞAZA ATÖLYESİ</small></div>
   <div class="firma"><input id="firma" value="Anadolu Dış Ticaret" maxlength="26" aria-label="Firma adı"><div id="renkler" style="display:flex;gap:6px"></div></div>
-  <nav><a href="#tir">Filo</a><a href="#ofis">Ofis</a><a href="#il">İl seçimi</a><a href="#yurtdisi">Yurt dışı</a><a href="#derinlik">Yeni sistemler</a><a href="#reklam">Reklam</a><a href="#magaza">Mağaza</a></nav>
+  <nav><a href="#tir">Filo</a><a href="#depo">Depo</a><a href="#ofis">Ofis</a><a href="#il">İl seçimi</a><a href="#yurtdisi">Yurt dışı</a><a href="#derinlik">Yeni sistemler</a><a href="#reklam">Reklam</a><a href="#magaza">Mağaza</a></nav>
 </div></header>
 <main>
   <h1>Firman her yerde görünsün</h1>
@@ -89,6 +89,17 @@ td.s{text-align:right;font-variant-numeric:tabular-nums}
   <section id="araba"><div class="k">Patronun garajı</div><h2>Otomobiller</h2><p class="a">Araba süs değil: itibarı yükseltir, bazıları pazarlıkta ya da bankada küçük bir avantaj verir. Ofisin önünde ve lig profilinde görünür.</p><div class="izgara" id="g-araba"></div></section>
   <section id="ucak"><div class="k">Filo · Hava</div><h2>Kargo uçakları ve özel jetler</h2><p class="a">Kargo uçağı pahalı ve hızlı yük taşır. Özel jet yük taşımaz; yurt dışı görüşmeleri hızlandırır ve büyük alıcıların kapısını açar.</p><div class="izgara genis" id="g-ucak"></div></section>
   <section id="gemi"><div class="k">Filo · Deniz</div><h2>Konteyner gemileri</h2><p class="a">Gemin yokken konteynerini bir hat gemisinde <b>yer (slot) kiralayarak</b> gönderirsin: liman konteyneri vinçle gemiye yükler, sen TEU başı navlun ödersin. Kendi gemin olunca navlun düşer ama mürettebat maaşı, yakıt ve liman ücreti senin. Firma renginde konteynerler senin yükün.</p><div class="izgara genis" id="g-gemi"></div></section>
+
+  <section id="depo"><div class="k">Depo</div><h2>Depo: kirala ya da satın al</h2>
+    <p class="a">Malı hemen satmak zorunda değilsin: depoda bekletir, fiyat yükselince satarsın. Deposuz firma liman ardiyesine mahkûmdur ve bekleme ücreti her gün katlanır. Kiralamak esnektir; satın almak çok pahalıdır ama kira bitmez, değer kazanır ve geliştirilebilir.</p>
+    <div class="izgara" id="g-depo"></div>
+    <table><thead><tr><th>Boyut</th><th class="s">Kapasite</th><th class="s">Kira / ay</th><th class="s">Satın alma</th><th class="s">Sahibinin gideri / ay</th></tr></thead><tbody id="depolar"></tbody></table>
+    <p class="dip">Fiyatlar İstanbul için. B sınıfı şehirde ×0,7, C sınıfında ×0,45, diğer illerde ×0,3. Satın alma kiranın yaklaşık 80 katı: kısa vadede kira, uzun vadede mülk kazandırır. Satın almak için ihracat kredisi ya da banka kredisi kullanılabilir.</p>
+    <div class="izgara" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">
+      <div class="urun"><div class="ad">Kendi deponu geliştir</div><table style="margin-top:0"><tbody id="depogel"></tbody></table></div>
+      <div class="urun"><div class="ad">Depo riskleri</div><ul id="deporisk"></ul></div>
+    </div>
+  </section>
 
   <section id="ofis"><div class="k">Merkez</div><h2>Ofis</h2><p class="a">Her seviye yeni personel ve kontrat kapasitesi getirir. Levent katında aldığın her eşya odada görünür; işaretleri kapatıp açarak dene.</p>
     <div class="sekme" id="ofis-sekme"></div>
@@ -148,6 +159,7 @@ function ciz(){
   document.getElementById('g-araba').innerHTML=ARABALAR.map(m=>kart(m,`<div style="background:linear-gradient(180deg,#14243b,#0a1322)">${araba(m)}</div>`,`<div class="stat" style="grid-template-columns:1fr"><div>İtibar<div class="bar"><i style="width:${m.itibar*20}%"></i></div></div></div>`)).join('');
   document.getElementById('g-ucak').innerHTML=UCAKLAR.map(m=>kart(m,ucak(m,F,renk),stat(m.stat))).join('');
   document.getElementById('g-gemi').innerHTML=GEMILER.map(m=>kart(m,gemi(m,F,renk),stat(m.stat))).join('');
+  document.getElementById('g-depo').innerHTML=DEPOLAR.map(m=>kart(m,depo(m,F,renk))).join('');
   ofisCiz();
 }
 function ofisCiz(){
@@ -175,6 +187,21 @@ tb('iller',[
  ['Van','Kapıköy sınır kapısı (İran)','Hayvancılık ürünleri','6','Personel maaşı −%40 (teşvik), İran ticareti','Kur oynak, kontrat az'],
  ['Şırnak','Habur sınır kapısı (Irak)','Transit taşımacılık','6','Habur kuyruğunda öncelik, maaş −%40','Merkezlere uzak, belge yükü fazla'],
 ]);
+tb('depolar',[
+ ['Küçük · 500 m²','20 TEU','85.000 ₺','6.500.000 ₺','9.000 ₺'],
+ ['Orta · 2.000 m²','80 TEU','300.000 ₺','24.000.000 ₺','30.000 ₺'],
+ ['Lojistik merkezi · 10.000 m²','400 TEU','1.300.000 ₺','110.000.000 ₺','120.000 ₺'],
+]);
+tb('depogel',[
+ ['Raf sistemi','Kapasite +%40','3.500.000 ₺'],
+ ['Soğuk oda','Meyve, ilaç, dondurulmuş gıda bekletilir','9.000.000 ₺'],
+ ['Antrepo lisansı','Gümrük vergisini satana kadar ödemezsin; transit ticaret açılır','15.000.000 ₺'],
+ ['Forklift ve 2 operatör','Yükleme 2 kat hızlı','1.800.000 ₺'],
+ ['Güvenlik ve kamera','Hırsızlık riski −%80','650.000 ₺'],
+ ['Çatıya güneş paneli','Elektrik gideri −%60','4.200.000 ₺'],
+ ['Boş alanı kiraya ver','Başka firmalar kira öder: pasif gelir','Ücretsiz'],
+]);
+document.getElementById('deporisk').innerHTML=['<b>Raf ömrü:</b> meyve ve gıda bozulur; soğuk oda yoksa birkaç günde değer kaybeder.','<b>Fiyat düşebilir:</b> bekletmek kumar; haber bandını izle.','<b>Yangın ve su baskını:</b> sigortan yoksa stok gider.','<b>Hırsızlık:</b> güvenliği olmayan depoda ara sıra olur.','<b>Sayım farkı:</b> depo personeli azsa stok kaybolur.','<b>Kira artışı:</b> kiralık depoda sözleşme yenilerken kira %20–40 artabilir.'].map(x=>`<li>${x}</li>`).join('');
 tb('sehirler',[
  ['A · metropol','İstanbul','45.000.000 ₺','420.000 ₺','95.000 ₺','Lv.5, itibar 40'],
  ['B · büyükşehir','Ankara, İzmir, Bursa, Kocaeli, Antalya','22.000.000 ₺','180.000 ₺','70.000 ₺','Lv.4, itibar 25'],
@@ -211,6 +238,11 @@ kartlar('sistemler',[
  ['Uzman personel','Dış ticaret uzmanı pazarlık yapar, gümrük müşaviri belge hazırlar, lojistik planlamacı rota çizer. Deneyim kazanır, zam ister.'],
  ['Kredi ve sigorta','İhracat kredisi düşük faizli ama ihracat şartlı. Nakliyat sigortası kaza ve batıkta zararını öder.'],
  ['Rakipler ve lig','Rakip firmalar ihaleye girer, fiyat kırar. Haftalık ligde sıralama ve sezon ödülleri.'],
+ ['Stok ve fiyat bekletme','Ucuzken al, depoda beklet, pahalıyken sat. Hasat ve bayram dönemleri fırsat yaratır.'],
+ ['Transit ticaret','Antrepo lisansıyla Çin’den aldığını Türkiye’ye sokmadan Irak’a ya da Afrika’ya satarsın.'],
+ ['Kendi markan','Ürünü kendi markanla paketle: fiyat +%25, ama önce marka itibarı kurman gerekir.'],
+ ['Kalite kontrol','Tedarikçi bazen bozuk ya da eksik mal yollar. Numune ve denetim parası öde ya da riski al.'],
+ ['Emlak','Ofis ve depo değer kazanır; satabilir ya da kredide teminat gösterebilirsin.'],
 ]);
 document.getElementById('ara').innerHTML=['Yalnızca doğal molada: sevkiyat teslim raporunu ya da gün sonu raporunu kapatırken.','İlk 15 dakika hiç reklam yok.','En az 5 dakika arayla, günde en fazla 6 kez.','Pazarlık, sipariş, ödeme ve mağaza ekranında asla.','5 saniye sonra geçilebilir.'].map(x=>`<li>${x}</li>`).join('');
 tb('odullu',[

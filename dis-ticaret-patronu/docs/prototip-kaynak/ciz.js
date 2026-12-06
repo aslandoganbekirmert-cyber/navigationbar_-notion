@@ -118,7 +118,7 @@ const TIRLAR = [
   },
 ];
 
-function tir(m, firma, renk) {
+function tir(m, firma, renk, sade) {
   const p = U('t');
   const F = firma.toLocaleUpperCase('tr-TR');
   const pre = m.premium, eski = m.eski;
@@ -137,8 +137,10 @@ function tir(m, firma, renk) {
   d += LG(p + 'dirt', [[0, '#6b5534', 0], [0.6, '#6b5534', 0.12], [1, '#4a3a22', 0.45]]);
   d += RG(p + 'led', [[0, '#fff6d0', 0.9], [1, '#ffcf6a', 0]]);
   let s = `<defs>${d}</defs>`;
-  s += R(0, 40, 780, G - 40, `url(#${p}bg)`) + R(0, G, 780, 22, '#141a23') + R(0, G, 780, 1.5, '#2b3646');
-  for (let i = 0; i < 12; i++) s += R(i * 70 + 12, G + 12, 34, 2.5, '#c9a556', 'opacity=".5"');
+  if (!sade) {
+    s += R(0, 40, 780, G - 40, `url(#${p}bg)`) + R(0, G, 780, 22, '#141a23') + R(0, G, 780, 1.5, '#2b3646');
+    for (let i = 0; i < 12; i++) s += R(i * 70 + 12, G + 12, 34, 2.5, '#c9a556', 'opacity=".5"');
+  }
   s += golge(p, 405, G + 1, 380, 8);
 
   /* ----- dorse ----- */
@@ -844,3 +846,80 @@ function ofis(lv, firma, renk, ac) {
 }
 
 if (typeof module !== 'undefined') module.exports = { TIRLAR, ARABALAR, UCAKLAR, GEMILER, OFISLER, DEKOR, tir, araba, ucak, gemi, ofis };
+
+/* ======================= DEPO ======================= */
+const DEPOLAR = [
+  { id: 'liman', ad: 'Liman ardiyesi', esin: 'Varsayılan · herkes kullanır', tur: 'kira', fiyat: 'TEU başı günlük',
+    not: 'İlk 5 gün ucuz, sonra her gün katlanarak artar. Gümrükte bekleyen yük buraya düşer. Kalabalık dönemde yer bulunmayabilir.' },
+  { id: 'kira', ad: 'Kiralık depo · 2.000 m²', esin: 'Esnek, aylık kira', tur: 'oyun', fiyat: '300.000 ₺/ay',
+    not: '3, 6 ya da 12 aylık sözleşme; uzun sözleşme ucuz ama erken çıkarsan 2 aylık ceza. Üzerinde değişiklik yapamazsın; soğuk oda kurulamaz.' },
+  { id: 'mulk', ad: 'Kendi lojistik merkezin · 10.000 m²', esin: 'Satın alınır · çok pahalı', tur: 'oyun', fiyat: '110.000.000 ₺', premium: true,
+    not: 'Kira yok, yalnızca bakım ve emlak vergisi. Soğuk oda, antrepo lisansı, raf sistemi kurulabilir. Değeri yılda %8 artar, kredide teminat olur, boş alanı başkasına kiraya verebilirsin.' },
+];
+function depo(m, firma, renk) {
+  const p = U('d');
+  const F = firma.toLocaleUpperCase('tr-TR');
+  const G = 222, altin = '#e2b65c';
+  let d = ortakDefs(p);
+  d += LG(p + 'bg', [[0, '#1d3352'], [1, '#0e1a2c']]);
+  d += `<pattern id="${p}ol" width="6" height="200" patternUnits="userSpaceOnUse"><rect width="6" height="200" fill="none"/><rect width="2.5" height="200" fill="#000" opacity=".16"/><rect x="3" width="1.5" height="200" fill="#fff" opacity=".08"/></pattern>`;
+  d += `<pattern id="${p}pn" width="200" height="14" patternUnits="userSpaceOnUse"><rect width="200" height="14" fill="none"/><rect y="13" width="200" height="1" fill="#000" opacity=".18"/></pattern>`;
+  d += `<pattern id="${p}ko" width="3" height="40" patternUnits="userSpaceOnUse"><rect width="3" height="40" fill="none"/><rect width="1.4" height="40" fill="#000" opacity=".2"/></pattern>`;
+  d += LG(p + 'cam', [[0, '#5f86b4'], [0.5, '#22405f'], [1, '#0f2238']]);
+  d += LG(p + 'dv', [[0, '#e9edf2'], [1, '#b9c2ce']]);
+  d += LG(p + 'esk', [[0, '#b9b2a2'], [1, '#8a8474']]);
+  let s = `<defs>${d}</defs>` + R(0, 0, 700, 260, `url(#${p}bg)`) + R(0, G, 700, 38, '#1a2029') + R(0, G, 700, 1.5, '#2e3a4b');
+  s += golge(p, 350, G + 1, 330, 6);
+  if (m.id === 'liman') {
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 18; k++) {
+      if (r === 3 && k % 3 === 1) continue;
+      const x = 40 + k * 34, y = G - (r + 1) * 22;
+      s += R(x, y, 32, 21, KONT[(k * 7 + r * 3 + ((k * r) % 5)) % KONT.length]) + R(x, y, 32, 21, `url(#${p}ko)`) + R(x, y, 32, 1.2, '#fff', 'opacity=".2"');
+    }
+    const kx = 200;
+    s += R(kx, 70, 8, G - 70, '#e2b65c') + R(kx + 260, 70, 8, G - 70, '#e2b65c') + R(kx - 6, 62, 280, 12, '#d0a24a') + R(kx + 110, 74, 28, 18, '#13213a') + R(kx + 116, 78, 16, 8, `url(#${p}cam)`);
+    s += PA(`M${kx + 124} 92 V140`, 'none', 'stroke="#c9d1dc" stroke-width="1.2"') + R(kx + 108, 140, 34, 6, '#3a414b');
+    s += T(36, 40, 'LİMAN ARDİYESİ', { fs: 13, fw: 900, f: '#c9d6e6', ls: 2 }) + T(36, 56, 'Gün 1–5: 400 ₺/TEU · Gün 6–10: 1.200 ₺ · Gün 11+: 3.000 ₺', { fs: 9, fw: 700, f: '#8e9bb1' });
+    return svg('0 0 700 260', s);
+  }
+  if (m.id === 'kira') {
+    const bina = 'M90 222 V120 L350 92 L610 120 V222 Z';
+    s += PA(bina, `url(#${p}esk)`) + PA(bina, `url(#${p}ol)`);
+    s += PA('M84 122 L350 88 L616 122', 'none', 'stroke="#6f6a5d" stroke-width="5"');
+    for (const x of [150, 300, 450]) {
+      s += R(x, 150, 90, 72, '#3e4248');
+      for (let i = 0; i < 12; i++) s += R(x, 150 + i * 6, 90, 1, '#000', 'opacity=".35"');
+      s += R(x - 4, 146, 98, 4, '#5c5a52');
+    }
+    s += R(560, 176, 26, 46, '#5c5a52') + C(580, 200, 1.6, '#c9c1ad');
+    s += R(238, 104, 224, 34, '#b8322a', 'rx="2"') + T(350, 126, 'KİRALIK DEPO · 2.000 m²', { fs: 14, fw: 900, a: 'middle', ls: 1 });
+    s += R(160, 196, 70, 18, '#f4f1e8', 'transform="rotate(-2 195 205)"') + T(195, 209, KISA(F, 14), { fs: 6.5, fw: 900, f: '#222', a: 'middle' });
+    for (const x of [70, 630]) s += R(x - 2, 200, 4, 22, '#ffb000') + R(x - 2, 206, 4, 3, '#1a1a1a');
+    return svg('0 0 700 260', s);
+  }
+  /* kendi lojistik merkezin */
+  s += R(40, 84, 520, 138, `url(#${p}dv)`) + R(40, 84, 520, 138, `url(#${p}pn)`);
+  s += R(40, 70, 520, 26, renk) + R(40, 96, 520, 3, altin);
+  s += T(300, 89, F, { fs: F.length > 18 ? 15 : 18, fw: 900, a: 'middle', ls: 3 });
+  for (const x of [80, 150, 220]) s += R(x, 60, 40, 10, '#8d98a8') + R(x + 4, 56, 32, 4, '#5d6878');
+  for (let i = 0; i < 6; i++) {
+    const x = 60 + i * 64;
+    s += R(x - 3, 136, 50, 4, '#20252c') + R(x, 140, 44, 54, '#2a3038');
+    for (let k = 0; k < 9; k++) s += R(x, 140 + k * 6, 44, 1, '#000', 'opacity=".35"');
+    s += R(x - 4, 136, 4, 58, '#111') + R(x + 44, 136, 4, 58, '#111') + R(x - 2, 194, 48, 28, '#3a414b') + R(x + 18, 198, 8, 6, i < 2 ? '#3ecf8e' : '#d0312d');
+  }
+  /* soğuk oda bölümü */
+  s += R(452, 120, 100, 102, '#dbe8f3') + R(452, 120, 100, 102, `url(#${p}pn)`) + R(452, 120, 100, 14, '#2f6fd6') + T(502, 131, 'SOĞUK ODA', { fs: 7.5, fw: 900, a: 'middle', ls: 1.5 }) + T(502, 158, '−25 °C', { fs: 16, fw: 900, f: '#2f6fd6', a: 'middle' }) + R(476, 170, 52, 52, '#c4d4e2', 'stroke="#8aa4bd" stroke-width="1"');
+  /* cam ofis bloğu */
+  s += R(560, 60, 110, 162, `url(#${p}cam)`);
+  for (let r = 0; r < 6; r++) s += R(560, 60 + r * 27, 110, 2, '#c9d1dc');
+  for (const x of [596, 633]) s += R(x, 60, 2, 162, '#c9d1dc');
+  s += R(560, 56, 110, 6, renk) + R(598, 190, 34, 32, '#0b1420') + R(610, 186, 10, 4, altin);
+  s += T(615, 52, 'ANTREPO · LİSANSLI', { fs: 7, fw: 800, f: altin, a: 'middle', ls: 1 });
+  /* yanaşmış tır */
+  const t = tir(TIRLAR[3], firma, renk, true).replace('<svg ', '<svg x="14" y="159" width="260" height="70" ');
+  s += t;
+  for (const x of [276, 340, 404]) s += R(x, 202, 5, 20, '#ffb000') + R(x, 208, 5, 3, '#1a1a1a');
+  return svg('0 0 700 260', s);
+}
+if (typeof module !== 'undefined') module.exports.depo = depo, module.exports.DEPOLAR = DEPOLAR;
