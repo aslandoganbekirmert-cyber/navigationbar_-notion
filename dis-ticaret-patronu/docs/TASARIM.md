@@ -1,81 +1,84 @@
-# Lojistik Simülatörü: Dış Ticaret — Tasarım Belgesi (v2)
+# Oyun Tasarım Dokümanı: Dış Ticaret Patronu (İthalat & İhracat Simülasyonu)
 
-> Önceki sürüm (idle/harita/kart denemeleri) git geçmişinde duruyor. Bu belge onun yerine geçer.
+> Bu belge oyunun ana kaynağıdır. 1–6. bölümler oyun sahibinin yazdığı metindir ve olduğu gibi korunur. 7. bölüm, sonradan sohbette oyun sahibinin netleştirdiği eklemelerdir.
 
-## 1. Tek cümlede oyun
+## 1. Konsept ve Vizyon
 
-Türkiye'nin **81 ilinden istediğin birinde** küçük bir dış ticaret lojistik firması kuruyorsun; gerçek hayattaki gibi işleri tek tek yapıp firmanı küresel bir lojistik grubuna büyütüyorsun.
+Dış Ticaret Patronu, oyuncunun küçük bir ithalat-ihracat ofisinden başlayıp gümrük, navlun, kur dalgalanmaları ve yüz yüze ticari pazarlıklarla küresel bir ticaret holdingine yükseldiği, sayısal büyüme tatmini ve stratejik gerilim odaklı bir simülasyon oyunudur.
 
-## 2. Kesin kararlar
+Oyunun temel çekiciliği; 3D grafik karmaşasına veya ağır menülere boğulmadan, anlık karar verme, piyasa haberlerini okuma, pazarlık psikolojisi ve aşama aşama sermaye/kapasite genişletme üzerine kuruludur.
 
-| Konu | Karar |
-|---|---|
-| Tür | İşletme simülatörü: işi elle yap, firmayı büyüt (Döner Efsanesi, Pizzacı Simülatörü, Truck Simulator: Ultimate çizgisi) |
-| Konu | Dış ticaret **lojistiği**: oyuncu nakliye/lojistik firmasıdır (mal alıp satan tüccar değil) |
-| Başlangıç | Oyuncu **81 ilden birini** seçer. Her ilin kendi ihracatçıları, ürünleri ve en yakın çıkış kapıları vardır. |
-| Görünüm | **2D, gerçekçi ve ciddi.** Çizgi film, şeker buton, sevimli araç yok. |
-| Bakış | Ofis işleri (teklif, evrak) **masa başı ekranında**; yükleme **üstten görünen depo ve avluda**. |
-| Karmaşıklık | Her iş aynı 4 adım; her adım tek ekran. |
-| Platform | iOS ve Android (Expo, mevcut proje) |
-| Mağaza adı | "Simülatör" kelimesi geçecek (Türkiye'de aramalar bu kelimeyle yapılıyor) |
+## 2. Çekirdek Oyun Döngüsü (Core Loop)
 
-## 3. Başlangıç: il seçimi
+Her oyun döngüsü kısa ve keskin karar noktalarından oluşur:
 
-- Oyunun ilk ekranı Türkiye haritası. Oyuncu ilini seçer ve firmasına isim verir.
-- Seçilen il şunları belirler:
-  - **Yerel müşteriler ve ürünler:** Giresun'da fındık, Malatya'da kayısı, Denizli'de havlu ve tekstil, Bursa'da otomotiv yan sanayi, Afyon'da mermer, Kayseri'de mobilya, Gaziantep'te halı ve gıda, Manisa'da beyaz eşya, Konya'da tarım makineleri gibi.
-  - **En yakın çıkış noktaları:** Kapıkule, Sarp, Habur, Cilvegözü gibi sınır kapıları ve Ambarlı, Mersin, İzmir, Samsun gibi limanlar. Uzaklık yol süresini ve maliyeti etkiler.
-  - **İlk zorluk:** Büyük sanayi illerinde iş çok ama rekabet yüksek; küçük illerde iş az ama müşteri sadık.
-- Her ilin bir uzmanlığı olur. Bu, ili seçmenin anlamını ve yeniden oynama isteğini artırır.
-- İleride: **İl ligi**. Hangi ilden oyuncular ne kadar ihracat taşıdı?
+- **Fırsat Seçimi:** İthalat veya ihracat hatlarından birini seçer; ürün kategorisi, çıkış/varış noktası ve sevkiyat hacmini (Parsiyel, 20' Konteyner, 40' High Cube) belirler.
+- **Maliyet ve Kur Kilitleme:** Mal bedeli, navlun, sigorta ve tahmini gümrük kalemlerini güncel kur ve kademe indirimleriyle hesaplayıp siparişi onaylar.
+- **Sevkiyat ve Kriz Yönetimi:** Yoldaki yükü canlı harita ve süre sayacı üzerinden takip eder; gümrük incelemesi, rota gecikmesi veya navlun/kur değişimi gibi olaylarda bekleme ya da maliyetle hızlandırma kararı verir.
+- **Depolama ve Pazarlık:** Hedefe ulaşan veya depoya inen malı ister tek tıkla toptan likidite eder, ister alıcı masasına oturup sabır-fiyat dengesiyle kâr marjını yukarı çeker.
+- **Yatırım ve Büyüme:** Kazanılan nakit ve dövizi ofis kademesine, depo kapasitesine, müdür kadrosuna ve lojistik altyapısına aktararak bir sonraki ölçeğe geçer.
 
-## 4. Ana döngü: bir iş, 4 adım
+## 3. Sistem Mimarisi: Ana Arterler, Yardımcı Arterler ve Yan Etkenler
 
-| # | Adım | Ekran | Oyuncu ne yapıyor | Gerçekteki karşılığı |
-|---|---|---|---|---|
-| 1 | **Teklif ver** | Masa, bilgisayar | Gelen işi okur (ör. "Denizli → Münih, 26 palet havlu"), taşıyıcı fiyatlarına bakar, müşteriye fiyat yazar. Fazla yazarsa müşteri başka firmaya gider. | Navlun alma, teklif, pazarlık |
-| 2 | **Yükle** | Depo ve avlu, üstten | Forkliftle paletleri tıra taşır, yerleştirir, mühürler. | Yükleme ve mühür |
-| 3 | **Evrakı hazırla** | Masa, evrak tepsisi | Fatura, CMR ve EUR.1'i kontrol eder, yanlış ya da eksik olanı bulur, damgalar. | Evrak ve gümrük |
-| 4 | **Gönder ve tahsil et** | Takip ekranı | Tır yola çıkar. Kapıda bekleme ya da gecikme gibi olaylarda karar verir. Teslimde para gelir, müşteri puan verir. | Takip, teslim, tahsilat |
+### Ana Arterler
 
-- Evrakta yapılan bir hata gümrükte bekleme ve ceza olarak geri döner. Böylece adımlar birbirine bağlı kalır.
-- Müşteri memnuniyeti (yıldız) daha büyük ve daha iyi işleri açar.
+- **Tedarik ve Sevkiyat Hattı:** Sipariş verme, yolda ilerleme, varış ve stok/gelir dönüşümü.
+- **Stok, Pazarlık ve Nakit Hattı:** Antrepo kapasitesi, maliyet bazlı stok takibi, anında satış ve pazarlık masası.
+- **Şirket Kademesi ve Kapasite Hattı:** Ofis/şirket seviyesinin yükselmesiyle açılan yeni ülkeler, büyük hacimli konteynerler, kredi limitleri ve eşzamanlı sevkiyat kapasitesi.
 
-## 5. Büyüme
+### Yardımcı Arterler
 
-| Aşama | Firma | Yenilikler |
-|---|---|---|
-| 1 | Tek masalı aracı | Kiralık tırla çalışırsın, kâr ince. Yalnızca karayolu. |
-| 2 | İlk tır | Kendi tırın olur, taşıyıcıya ödeme yapmazsın. Şoför tutarsın. |
-| 3 | Filo ve depo | Birden fazla tır ve rampa. Personel tutarsın: operasyoncu teklifleri, forkliftçi yüklemeyi, müşavir evrakı devralır. |
-| 4 | Deniz ve hava | Konteyner, liman, armatörden yer ayırma; hava kargo. |
-| 5 | Lojistik grubu | Başka illerde ve yurt dışında şube, büyük sözleşmeler. |
+- **Döviz Kasası ve Kur Stratejisi:** TL ve döviz bakiyelerinin dengelenmesi; ihracattan gelen dövizin kur hareketlerine göre yönetilmesi.
+- **Kadro ve Müdürler:**
+  - Asya / Bölge Tedarik Müdürü: Tedarik maliyetinde ve sourcing seçeneklerinde avantaj sağlar.
+  - Gümrük Müşaviri: Bekleme sürelerini ve denetim/ceza risklerini azaltır.
+  - Satış Direktörü: Stok değerlemesi, alıcı bulma hızı ve marj verimliliğini artırır.
+- **Filo ve Altyapı Yatırımları:** Kendi antrepoları, tır filosu, gümrük operasyonları ve gemi/hat yatırımlarıyla dışarıya ödenen navlun ve komisyon paylarını kalıcı olarak düşürür.
+- **Kredi ve Finansman:** Nakit sıkışıklığında vade/faiz dengesiyle sermaye kaldıraçı sunar.
 
-- Personel geldikçe oyun elle yapılan işten yönetime geçer. Oyuncu istediği adımı yine kendisi yapabilir; kendisi yapınca daha iyi sonuç alır.
-- Ofis görünür şekilde büyür: küçük bir ofisten plazaya.
+### Yan Etkenler
 
-## 6. Görsel dil
+- **Canlı Piyasa Haber Bandı:** Üst şeritte akan haberler; talep artışlarını, navlun sıçramalarını, gümrük sıkılaşmalarını veya kur baskısını tetikler.
+- **Alıcı Psikolojisi ve Sabır Barı:** Her alıcının sabır seviyesi, fiyat esnekliği ve blöf toleransı farklıdır; aşırı zorlamada anlaşma bozulabilir.
+- **Zaman ve Bekleme Baskısı:** Teslim süreleri, liman/antrepo doluluğu ve gecikme kararları oyuncuya ritim ve önceliklendirme zorunluluğu kazandırır.
+- **Çevrimdışı (Offline) İlerleme:** Atanan müdürler ve aktif operasyonlar sayesinde uygulama kapalıyken de süreçlerin ilerlemesi ve dönüşte net bir özet rapor sunulması.
 
-- Gerçekçi 2D çizim: gerçek oranlarda tır, forklift, palet ve depo; doğal renkler (beton grisi, asfalt, gerçek tır renkleri).
-- Arayüz sade ve ciddi: koyu ve nötr tonlar, net rakamlar, gerçek evrak görünümleri (CMR formu, fatura, damga).
-- Nihai çizimler için profesyonel 2D asset paketi ya da illüstratör gerekir. Prototipte yerine geçici ama gerçekçi oranlı çizimler kullanılır.
+## 4. İlerleme Aşamaları (Esnaflıktan Holdinge)
 
-## 7. Gelir
+1. **Tek Oda Ofis ve Parsiyel Yük:** Düşük sermaye, sınırlı hacim, temel rotalar ve hızlı nakit çevrimi.
+2. **Konteyner ve Kendi Antreposu:** Tam konteyner sevkiyatları, stok bekletme ve piyasa zamanlaması.
+3. **İhracat ve Bölgesel Ağ:** Yeni ülkelere açılma, döviz akışı ve pazarlık masasında daha büyük hacimler.
+4. **Lojistik ve Gümrük Gücü:** Kendi altyapısı ve uzman kadrosuyla maliyetleri aşağı çekme, kredi limitini büyütme.
+5. **Küresel Ticaret Holdingi:** Çoklu hat yönetimi, yüksek sermayeli kontratlar ve liderlik/rekabet katmanı.
 
-- Reklam izleyerek hızlanma (yükleme ve yol süresi)
-- Tır kaplamaları, boyaları ve ofis eşyaları
-- Reklamsız paket
-- İlerlemeyi satın aldırmak yok
+## 5. Arayüz ve Deneyim İlkeleri
 
-## 8. İlk sürüm kapsamı
+- **Dört Ana Odak Alanı:** Piyasa (fırsat ve sipariş), Sevkiyat (rota haritası ve krizler), Depo (stok ve pazarlık masası), Şirket (kademe, kadro, altyapı ve finans).
+- **Sabit Üst Kabuk:** Bilanço (nakit, döviz, şirket kademesi, anlık net akış) ve canlı kur/haber şeridi her ekranda tutarlı biçimde görünür.
+- **Okunaklılık ve Sadelik:** Hizalı sayı dizilimi, net kâr/risk kontrastı ve aynı anda tek karara odaklanan temiz kart/modal yapısı.
 
-1. İl seçimi (81 il, uzmanlıklar, çıkış noktaları)
-2. 4 adımlı iş döngüsü, yalnızca karayolu
-3. Aşama 1–3: aracılık, ilk tır, filo, depo, personel
-4. Kayıt ve çevrimdışı ilerleme (personel çalışırken)
+## 6. MVP (İlk Sürüm) Yol Haritası
 
-Deniz/hava, il ligi ve gelir kalemleri sonraki güncellemelerde gelir.
+- **Faz 1 (Oynanabilir Çekirdek):** Canlı kur + ithalat/ihracat sipariş akışı + zamanlayıcı + depo stoğu + temel pazarlık masası.
+- **Faz 2 (Gerilim ve Canlılık):** Haber bandı + 2–3 temel gümrük/sevkiyat kriz olayı + alıcı profilleri.
+- **Faz 3 (Büyüme ve Kalıcılık):** Ofis kademeleri + 3 temel yönetici rolü + TL/USD kasa ve çevrimdışı özet raporu.
 
-## 9. Sıradaki adım
+## 7. Sonradan netleşen eklemeler (oyun sahibinin sohbetteki kararları)
 
-Önce **adım 2'nin (depoda yükleme)** ve **adım 3'ün (evrak)** hissini test eden küçük bir prototip. Oyunun "elle yapma" keyfi bu iki adımda; tutmazsa geri kalanını kurmanın anlamı yok.
+- **Platform:** iOS ve Android.
+- **Başlangıç:** Oyuncu Türkiye'nin **81 ilinden istediği birinden** başlar.
+- **Görünüm:** **2D, gerçekçi ve ciddi.** 3D yok. Karmaşık olmayacak.
+- **Taşıma:** Sevkiyat yalnızca gemiyle değil; tır, kamyon, uçak ve diğer taşıma yollarıyla da yapılır.
+- **Keyfi harcamalar:** Oyuncu kazandığı parayı araba, ev gibi kişisel şeylere de harcayabilir.
+- **Ücretli içerik fikirleri:** Yeni limanlar, yurt dışında ofis açma, yeni gemiler.
+- **Hedef kitle:** Türk oyuncuların seveceği bir niş; Türkiye'de ücretsiz listelerin üst sıralarındaki simülatör oyunları referans alınır.
+
+### Denenip reddedilen yönler
+
+Bunlar oyun sahibi tarafından reddedildi; tekrar önerilmez:
+
+- Lacivert zemin + turuncu vurgulu kart/liste arayüzü (uygulama gibi duruyor)
+- Sade harita prototipi ve ilk Expo sürümü (pasif, oyun hissi yok, ekonomi anlamsız)
+- Idle tycoon + renkli çizgi film görünümü
+- Tüccar yerine nakliye/lojistik firması simülatörü
+- 3D
