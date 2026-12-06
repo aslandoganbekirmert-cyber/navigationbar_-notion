@@ -73,17 +73,17 @@ export default function StartScreen() {
           <View style={{ gap: space.xs }}>
             <T v="kicker">FİRMA RENGİ</T>
             <View style={s.swatches} accessibilityRole="radiogroup">
-              {FIRM_COLORS.map((c) => {
-                const on = c.value === color;
+              {FIRM_COLORS.map(({ value: hex, name }) => {
+                const on = hex === color;
                 return (
                   <Pressable
-                    key={c.value}
+                    key={hex}
                     accessibilityRole="radio"
-                    accessibilityLabel={c.name}
+                    accessibilityLabel={name}
                     accessibilityState={{ selected: on }}
-                    onPress={() => setColor(c.value)}
+                    onPress={() => setColor(hex)}
                     style={[s.swatchHit, on && { borderColor: colors.ink }]}>
-                    <View style={[s.swatch, { backgroundColor: c.value }]} />
+                    <View style={[s.swatch, { backgroundColor: hex }]} />
                   </Pressable>
                 );
               })}

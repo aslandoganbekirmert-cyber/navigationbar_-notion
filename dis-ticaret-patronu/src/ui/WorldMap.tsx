@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { CITIES } from '@/game/data/cities';
@@ -17,6 +17,8 @@ import { ModeGlyph } from './icons';
 import { colors, font, modeColor, radius, space } from './theme';
 
 const FONT = font.semi;
+/** Web'de svg öğesine dokunma, tarayıcının işaretçi olayıyla bağlanır (onPress web'de geçersiz özellik üretir). */
+const tap = (fn: () => void): object => (Platform.OS === 'web' ? { onPointerUp: fn } : { onPress: fn });
 const MAJOR = new Set(['istanbul', 'izmir', 'mersin', 'ankara']);
 /** Dünya görünümünde adı yazılan şehirler. */
 const WORLD = new Set(['istanbul', 'rotterdam', 'dubai', 'sanghay', 'newyork', 'seul', 'baku']);
@@ -211,7 +213,7 @@ export function WorldMap({ style, initialRegion = 'turkiye', topInset = 0 }: { s
             const label = `${PRODUCTS[sh.productId].name} ▸ ${alert ? 'gümrük' : duration(remainingHours(sh, clock))}`;
             const lw = (label.length * 5.4 + 12) * k;
             return (
-              <G key={sh.id} onPress={() => select(sh.id)}>
+              <G key={sh.id} {...tap(() => select(sh.id))}>
                 <Circle cx={x} cy={y} r={22 * k} fill="transparent" />
                 {alert && <Circle cx={x} cy={y} r={r + 5 * k} fill="none" stroke={colors.warn} strokeWidth={2 * k} />}
                 <Circle cx={x} cy={y} r={r} fill={colors.bg} stroke={c} strokeWidth={(sel ? 2.4 : 1.6) * k} />
