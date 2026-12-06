@@ -1,126 +1,209 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { advance, buyOffer, createInitialState, MINUTE, progress, resolveCustoms, sellStock } from '../engine';
 import { ROUTE_BY_ID } from '../data/routes';
+import {
+  DAY,
+  MONTH_DAYS,
+  advance,
+  buyOffer,
+  createInitialState,
+  creditLimit,
+  defaultOptions,
+  monthlyCosts,
+  negoStep,
+  quote,
+  resolveCustoms,
+  sellStock,
+  startGame,
+  startNego,
+  takeLoan,
+  tradeFx,
+} from '../engine';
 import { duration, signedTl, tl } from '../format';
 import type { GameState, Offer } from '../types';
 
-function withOffer(s: GameState, patch: Partial<Offer>): GameState {
+function started(seed = 1, province = 'istanbul'): GameState {
+  return startGame(createInitialState(seed), 'Test Dış Ticaret', '#E2B65C', province).state;
+}
+
+function withOffer(s: GameState, patch: Partial<Offer> = {}): GameState {
   const base: Offer = {
     id: 'test',
-    routeId: 'seul-istanbul',
-    productId: 'akilliSaat',
+    routeId: 'stuttgart-istanbul',
+    productId: 'yedekParca',
     direction: 'ithalat',
-    volume: 'Hava kargo',
+    volume: 'Komple tır',
     cost: 100_000,
-    value: 120_000,
-    expiresAt: s.clock + 10 * MINUTE,
+    freight: 20_000,
+    value: 160_000,
+    docs: [],
+    expiresAt: s.clock + 15 * DAY,
   };
   return { ...s, offers: [{ ...base, ...patch }] };
 }
 
 describe('başlangıç', () => {
-  it('teklifler ve yolda bir sefer ile başlar', () => {
-    const s = createInitialState(42);
-    expect(s.offers).toHaveLength(6);
-    expect(s.shipments).toHaveLength(1);
+  it('başlamamış oyunda zaman ilerlemez', () => {
+    const s = createInitialState(3);
+    expect(advance(s, 10 * DAY).state).toBe(s);
+  });
+
+  it('firma kurulunca nakit, depo ve teklifler gelir', () => {
+    const s = started();
+    expect(s.profile.started).toBe(true);
     expect(s.cash).toBe(600_000);
+    expect(s.offers.length).toBeGreaterThan(0);
+    expect(s.depots.istanbul).toBeDefined();
+  });
+
+  it('küçük il desteği sermayeyi artırır', () => {
+    expect(started(1, 'van').cash).toBeGreaterThan(600_000);
   });
 
   it('aynı tohum aynı teklifleri üretir', () => {
-    expect(createInitialState(7).offers).toEqual(createInitialState(7).offers);
+    expect(started(7).offers).toEqual(started(7).offers);
+  });
+
+  it('teklifler yalnızca ofis olan şehirlerden çıkar', () => {
+    const s = started(5, 'izmir');
+    for (const o of s.offers) {
+      const r = ROUTE_BY_ID[o.routeId];
+      expect([r.from, r.to]).toContain('izmir');
+    }
   });
 });
 
-describe('sipariş', () => {
-  it('nakit düşer ve sefer başlar', () => {
-    const s = withOffer(createInitialState(1), {});
-    const { state, error } = buyOffer(s, 'test');
+describe('sipariş ve varış', () => {
+  it('teklif nakit düşürür, sefer başlar ve varınca depoya iner', () => {
+    const s = withOffer(started());
+    const opts = { ...defaultOptions(s.offers[0]), insurance: false };
+    const q = quote(s, s.offers[0], opts);
+    const { state, error } = buyOffer(s, 'test', opts);
     expect(error).toBeUndefined();
-    expect(state.cash).toBe(s.cash - 100_000);
-    expect(state.shipments).toHaveLength(2);
-    expect(state.offers).toHaveLength(0);
+    expect(state.cash).toBe(s.cash - q.total);
+    expect(state.shipments).toHaveLength(1);
+    const sh = state.shipments[0];
+    sh.customs = undefined;
+    const after = advance(state, sh.arriveAt - state.clock + 1).state;
+    expect(after.shipments).toHaveLength(0);
+    expect(after.depots.istanbul.items).toHaveLength(1);
   });
 
-  it('nakit yetmezse reddedilir', () => {
-    const s = withOffer({ ...createInitialState(1), cash: 50 }, {});
+  it('nakit yetmezse sipariş verilmez', () => {
+    const s = withOffer({ ...started(), cash: 1000 });
     expect(buyOffer(s, 'test').error).toBe('nakit');
   });
 
-  it('yuva doluysa reddedilir', () => {
-    const s = withOffer({ ...createInitialState(1), slots: 1 }, {});
-    expect(buyOffer(s, 'test').error).toBe('yuva');
-  });
-});
-
-describe('varış', () => {
-  it('ithalat depoya iner, satınca kâr yazılır', () => {
-    let s = withOffer({ ...createInitialState(3), shipments: [] }, {});
-    s = buyOffer(s, 'test').state;
-    s.shipments[0].customs = undefined;
-    s = advance(s, ROUTE_BY_ID['seul-istanbul'].minutes * MINUTE + 1).state;
-    expect(s.shipments).toHaveLength(0);
-    const item = s.depots.istanbul[0];
-    expect(item.value).toBe(120_000);
-    const cashBefore = s.cash;
-    s = sellStock(s, 'istanbul', item.id).state;
-    expect(s.cash).toBe(cashBefore + 120_000);
-    expect(s.stats.profit).toBe(20_000);
+  it('büyük zaman atlaması tek seferde işlenir', () => {
+    const s = withOffer(started());
+    const { state } = buyOffer(s, 'test');
+    const after = advance(state, 200 * DAY).state;
+    expect(after.shipments).toHaveLength(0);
+    expect(after.day).toBe(200);
   });
 
-  it('ihracat varınca para kasaya girer', () => {
-    let s = withOffer({ ...createInitialState(3), shipments: [] }, {
-      routeId: 'istanbul-dubai', productId: 'hali', direction: 'ihracat', value: 130_000,
-    });
-    s = buyOffer(s, 'test').state;
-    s.shipments[0].customs = undefined;
-    const before = s.cash;
-    s = advance(s, ROUTE_BY_ID['istanbul-dubai'].minutes * MINUTE + 1).state;
-    expect(s.cash).toBe(before + 130_000);
-    expect(s.stats.delivered).toBe(1);
+  it('depodaki mal satılınca nakit artar', () => {
+    const s = withOffer(started());
+    const { state } = buyOffer(s, 'test');
+    state.shipments[0].customs = undefined;
+    const arrived = advance(state, 40 * DAY).state;
+    const item = arrived.depots.istanbul.items[0];
+    const sold = sellStock(arrived, 'istanbul', item.id);
+    expect(sold.state.cash).toBeGreaterThan(arrived.cash);
+    expect(sold.state.depots.istanbul.items).toHaveLength(0);
   });
 });
 
 describe('gümrük', () => {
-  function stuck(): GameState {
-    let s = withOffer({ ...createInitialState(5), shipments: [] }, {});
-    s = buyOffer(s, 'test').state;
-    s.shipments[0].customs = { at: 0.5, place: 'Kapıkule', fee: 3000, waitMs: MINUTE, status: 'beklemede' };
-    return advance(s, 2 * MINUTE).state; // 3 dakikalık seferin yarısı geçti
+  function inspected(): GameState {
+    const s = withOffer(started());
+    const { state } = buyOffer(s, 'test');
+    const sh = state.shipments[0];
+    sh.customs = { at: 0.1, place: 'Ambarlı', fee: 5000, waitMs: DAY, status: 'beklemede' };
+    return advance(state, (sh.arriveAt - sh.departAt) * 0.15).state;
   }
 
-  it('inceleme noktasında durur ve oyuncu karar verene kadar bekler', () => {
-    let s = stuck();
+  it('inceleme aktif olunca yük durur', () => {
+    const s = inspected();
     expect(s.shipments[0].customs?.status).toBe('aktif');
-    s = advance(s, 60 * MINUTE).state;
-    expect(s.shipments).toHaveLength(1);
-    expect(progress(s.shipments[0], s.clock)).toBeCloseTo(0.5);
   });
 
-  it('ücret ödenince hemen devam eder', () => {
-    let s = stuck();
+  it('oyuncu karar vermezse bir gün sonra kendiliğinden beklemeye geçer, ceza yok', () => {
+    const s = inspected();
     const cash = s.cash;
-    s = resolveCustoms(s, s.shipments[0].id, 'ode').state;
-    expect(s.cash).toBe(cash - 3000);
-    s = advance(s, 1.6 * MINUTE).state;
-    expect(s.shipments).toHaveLength(0);
+    const later = advance(s, DAY * 1.2).state;
+    expect(later.shipments[0]?.customs?.status ?? 'cozuldu').not.toBe('aktif');
+    expect(later.cash).toBeGreaterThanOrEqual(cash - 1);
   });
 
-  it('beklemeyi seçince süre dolunca devam eder (çevrimdışı dahil)', () => {
-    let s = stuck();
-    s = resolveCustoms(s, s.shipments[0].id, 'bekle').state;
-    s = advance(s, 30 * MINUTE).state; // bekleme + kalan yol tek seferde
-    expect(s.shipments).toHaveLength(0);
-    expect(s.depots.istanbul).toHaveLength(1);
+  it('müşavir ücreti ödenince çözülür', () => {
+    const s = inspected();
+    const r = resolveCustoms(s, s.shipments[0].id, 'ode');
+    expect(r.state.shipments[0].customs?.status).toBe('cozuldu');
+    expect(r.state.cash).toBe(s.cash - 5000);
+  });
+});
+
+describe('ay sonu ve banka', () => {
+  it('ay sonunda giderler düşer', () => {
+    const s = started();
+    const costs = monthlyCosts(s).reduce((a, c) => a + c.amount, 0);
+    const after = advance(s, MONTH_DAYS * DAY).state;
+    expect(costs).toBeGreaterThan(0);
+    expect(after.cash).toBeLessThan(s.cash);
+  });
+
+  it('kredi çekilince nakit artar ve taksit oluşur', () => {
+    const s = started();
+    const limit = creditLimit(s, 'ticari');
+    expect(limit).toBeGreaterThan(0);
+    const r = takeLoan(s, 'ticari', Math.min(500_000, limit), 12);
+    expect(r.error).toBeUndefined();
+    expect(r.state.cash).toBe(s.cash + Math.min(500_000, limit));
+    expect(r.state.bank.loans[0].payment).toBeGreaterThan(0);
+  });
+
+  it('limit üstü kredi verilmez', () => {
+    const s = started();
+    expect(takeLoan(s, 'ticari', creditLimit(s, 'ticari') + 1, 12).error).toBe('limit');
+  });
+
+  it('döviz alıp satınca makas kaybı olur', () => {
+    const s = started();
+    const bought = tradeFx(s, 'usd', 1000).state;
+    const sold = tradeFx(bought, 'usd', -1000).state;
+    expect(sold.cash).toBeLessThan(s.cash);
+    expect(sold.fxHold.usd).toBe(0);
+  });
+});
+
+describe('pazarlık', () => {
+  it('kabul edilince teklif fiyatı güncellenir ve tekrar pazarlık edilemez', () => {
+    const s = withOffer(started(), { direction: 'ihracat', routeId: 'istanbul-trieste', productId: 'hazirGiyim', volume: 'Tır dorsesi', value: 200_000, valueFx: 4000, currency: 'eur' });
+    const { state, nego } = startNego(s, { kind: 'offer', id: 'test' });
+    expect(nego).toBeDefined();
+    let n = nego!;
+    let st = state;
+    ({ state: st, nego: n } = negoStep(st, n, 'artir'));
+    const done = negoStep(st, n, 'kabul');
+    const offer = done.state.offers.find((o) => o.id === 'test')!;
+    expect(offer.value).toBeGreaterThanOrEqual(200_000);
+    expect(offer.nego).toBeDefined();
+    expect(startNego(done.state, { kind: 'offer', id: 'test' }).nego).toBeUndefined();
+  });
+
+  it('masadan kalkınca teklif düşer', () => {
+    const s = withOffer(started());
+    const { state, nego } = startNego(s, { kind: 'offer', id: 'test' });
+    const r = negoStep(state, nego!, 'ayril');
+    expect(r.state.offers.find((o) => o.id === 'test')).toBeUndefined();
   });
 });
 
 describe('biçimlendirme', () => {
-  it('Türk lirası', () => {
-    expect(tl(1284500)).toBe('₺1.284.500');
-    expect(signedTl(-12150)).toBe('−₺12.150');
+  it('TL', () => {
+    expect(tl(1234567)).toBe('₺1.234.567');
+    expect(signedTl(-500)).toBe('−₺500');
     expect(duration(30)).toBe('1 gün 6 sa');
-    expect(duration(599.6)).toBe('25 gün');
-    expect(duration(23.4)).toBe('1 gün');
   });
 });

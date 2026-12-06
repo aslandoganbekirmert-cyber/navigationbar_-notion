@@ -4,14 +4,16 @@ import { CITIES } from '@/game/data/cities';
 import { MODES } from '@/game/data/modes';
 import { PRODUCTS } from '@/game/data/products';
 import { ROUTE_BY_ID } from '@/game/data/routes';
-import { remainingHours } from '@/game/engine';
+import { remainingHours, resolveCustoms } from '@/game/engine';
 import { duration, signedTl, tl } from '@/game/format';
 import type { Shipment } from '@/game/types';
-import { errorText, useGame } from '@/store/game';
+import { useGame } from '@/store/game';
 
 import { ModeIcon } from './icons';
-import { Button, Card, Row, styles as kit } from './kit';
-import { colors, modeColor, space } from './theme';
+import { Button, Card, ErrorLine, Pill, Row, T, useAction } from './kit';
+import { colors, font, modeColor, space } from './theme';
+
+const PAY = { pesin: 'Peşin', akreditif: 'Akreditif', mal: 'Mal mukabili' } as const;
 
 export function statusText(sh: Shipment, clock: number): string {
   const c = sh.customs;
@@ -20,44 +22,49 @@ export function statusText(sh: Shipment, clock: number): string {
   return duration(remainingHours(sh, clock));
 }
 
-export function ShipmentCard({ shipment: sh, onError, dense }: { shipment: Shipment; onError: (m: string) => void; dense?: boolean }) {
+export function ShipmentCard({ shipment: sh, dense }: { shipment: Shipment; dense?: boolean }) {
   const clock = useGame((s) => s.game.clock);
-  const customs = useGame((s) => s.customs);
+  const { act, error } = useAction();
   const route = ROUTE_BY_ID[sh.routeId];
   const c = sh.customs;
-  const act = (choice: 'ode' | 'bekle') => {
-    const err = customs(sh.id, choice);
-    if (err) onError(errorText[err]);
-  };
+  const late = sh.deadline !== undefined && sh.arriveAt > sh.deadline;
   return (
     <Card style={dense ? { padding: space.s, gap: 4 } : undefined}>
-      <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'center' }}>
-        <View style={{ width: dense ? 28 : 40, height: dense ? 28 : 40, borderRadius: 20, backgroundColor: modeColor[route.mode], alignItems: 'center', justifyContent: 'center' }}>
-          <ModeIcon mode={route.mode} size={dense ? 16 : 22} />
+      <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
+        <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: modeColor[route.mode], alignItems: 'center', justifyContent: 'center' }}>
+          <ModeIcon mode={route.mode} size={16} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[kit.title, dense && { fontSize: 13 }]} numberOfLines={1}>
+          <T v="title" lines={1}>
             {PRODUCTS[sh.productId].name}
-          </Text>
-          <Text style={[kit.small, dense && { fontSize: 11 }]} numberOfLines={1}>
+          </T>
+          <T v="tiny" lines={1}>
             {MODES[route.mode].name} · {sh.direction === 'ithalat' ? 'İthalat' : 'İhracat'} · {sh.volume}
-          </Text>
+          </T>
         </View>
       </View>
-      <Row dense={dense} label="Rota" value={`${CITIES[route.from].name} → ${CITIES[route.to].name}`} />
-      <Row dense={dense} label="Varış" value={statusText(sh, clock)} />
-      <Row dense={dense} label="Mal bedeli" value={tl(sh.cost)} />
-      <Row dense={dense} label="Kâr" value={signedTl(sh.value - sh.cost)} color={colors.profit} />
+      <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
+        {sh.deadline !== undefined && <Pill label={late ? 'Kontrat · gecikecek' : 'Kontrat'} color={late ? colors.warn : colors.gold} />}
+        {sh.insured && <Pill label="Sigortalı" color={colors.cyan} />}
+        {!sh.docsOk && <Pill label="Belgesiz" color={colors.warn} />}
+        {sh.hedgeRate && <Pill label="Kur sabit" color={colors.profit} />}
+      </View>
+      <Row dense label="Rota" value={`${CITIES[route.from].name} → ${CITIES[route.to].name}`} />
+      <Row dense label="Varış" value={statusText(sh, clock)} />
+      <Row dense label="Ödeme" value={PAY[sh.payment]} />
+      <Row dense label="Maliyet" value={tl(sh.cost)} />
+      <Row dense label="Beklenen" value={signedTl(sh.value + (sh.bonus ?? 0) - sh.cost)} color={colors.profit} />
       {c?.status === 'aktif' && (
-        <View style={{ borderWidth: 1, borderColor: colors.warn, backgroundColor: colors.warnBg, borderRadius: 6, padding: dense ? space.s : space.m, gap: space.s }}>
-          <Text style={{ color: colors.warn, fontWeight: '700', fontSize: dense ? 13 : 16 }}>{c.place}: gümrük incelemesi</Text>
-          <Text style={{ color: colors.ink, fontSize: dense ? 12 : 15 }}>
-            Yük incelemeye alındı. Bekleyebilir ya da müşavirle hemen çözebilirsin.
-          </Text>
-          <View style={{ flexDirection: dense ? 'column' : 'row', gap: space.s }}>
-            <Button kind="secondary" label="Bekle" onPress={() => act('bekle')} style={dense ? undefined : { flex: 1 }} />
-            <Button label={`Müşavir · ${tl(c.fee)}`} onPress={() => act('ode')} style={dense ? undefined : { flex: 1 }} />
+        <View style={{ borderWidth: 1, borderColor: colors.warn, backgroundColor: colors.warnBg, borderRadius: 6, padding: space.s, gap: space.s }}>
+          <Text style={{ color: colors.warn, fontFamily: font.bold, fontSize: 13 }}>{c.place}: gümrük incelemesi</Text>
+          <T v="small" color={colors.ink}>
+            Yük incelemede. Karar vermezsen bir gün sonra kendiliğinden beklemeye alınır.
+          </T>
+          <View style={{ flexDirection: 'row', gap: space.s }}>
+            <Button size="s" kind="secondary" label="Bekle" onPress={() => act((g) => resolveCustoms(g, sh.id, 'bekle'))} style={{ flex: 1 }} />
+            <Button size="s" label={`Müşavir ${tl(c.fee)}`} onPress={() => act((g) => resolveCustoms(g, sh.id, 'ode'))} style={{ flex: 1 }} />
           </View>
+          <ErrorLine error={error} />
         </View>
       )}
     </Card>

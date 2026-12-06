@@ -29,5 +29,26 @@ export const modeColor: Record<Mode, string> = {
 
 export const riskLabel = { dusuk: 'Düşük risk', orta: 'Orta risk', yuksek: 'Yüksek risk' } as const;
 
+/**
+ * Oyuna özgü yazı tipleri (assets/fonts, OFL Barlow türevi).
+ * Özel yazı tipinde fontWeight kullanma: kalınlık aileden gelir.
+ */
+export const font = {
+  body: 'PatronSans-Regular',
+  semi: 'PatronSans-SemiBold',
+  bold: 'PatronSans-Bold',
+  /** Şablon harfli başlık ve büyük rakamlar. */
+  display: 'PatronKonteyner-Bold',
+  displayX: 'PatronKonteyner-ExtraBold',
+};
+
+export const FONT_FILES = {
+  'PatronSans-Regular': require('../../assets/fonts/PatronSans-Regular.ttf'),
+  'PatronSans-SemiBold': require('../../assets/fonts/PatronSans-SemiBold.ttf'),
+  'PatronSans-Bold': require('../../assets/fonts/PatronSans-Bold.ttf'),
+  'PatronKonteyner-Bold': require('../../assets/fonts/PatronKonteyner-Bold.ttf'),
+  'PatronKonteyner-ExtraBold': require('../../assets/fonts/PatronKonteyner-ExtraBold.ttf'),
+};
+
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
 export const radius = { s: 6, m: 8, pill: 999 };

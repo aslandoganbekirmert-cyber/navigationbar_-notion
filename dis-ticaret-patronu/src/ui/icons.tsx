@@ -33,7 +33,7 @@ export function ModeIcon({ mode, size = 18, color = '#fff' }: { mode: Mode; size
   );
 }
 
-type TabIconName = 'harita' | 'piyasa' | 'depo' | 'sirket';
+export type TabIconName = 'harita' | 'piyasa' | 'depo' | 'filo' | 'ofis' | 'banka' | 'borsa' | 'patron';
 
 export function TabIcon({ name, color, size = 24 }: { name: TabIconName; color: string; size?: number }) {
   const p = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -47,7 +47,22 @@ export function TabIcon({ name, color, size = 24 }: { name: TabIconName; color: 
           <Path d="M8 7v12M13 7v12M18 7v12" {...p} />
         </>
       )}
-      {name === 'sirket' && <Path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6" {...p} />}
+      {name === 'ofis' && <Path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6" {...p} />}
+      {name === 'filo' && (
+        <>
+          <Path d="M2 6h12v10H2z M14 10h4l3 3v3h-7" {...p} />
+          <Circle cx={6} cy={18} r={2} {...p} />
+          <Circle cx={17} cy={18} r={2} {...p} />
+        </>
+      )}
+      {name === 'banka' && <Path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18" {...p} />}
+      {name === 'borsa' && <Path d="M7 4v16M4 8h6v8H4zM17 3v18M14 6h6v6h-6z" {...p} />}
+      {name === 'patron' && (
+        <>
+          <Circle cx={12} cy={8} r={4} {...p} />
+          <Path d="M4 21c1-4 4-6 8-6s7 2 8 6M12 15l-1.5 3 1.5 3 1.5-3z" {...p} />
+        </>
+      )}
     </Svg>
   );
 }

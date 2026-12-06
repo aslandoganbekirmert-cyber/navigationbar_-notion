@@ -1,24 +1,25 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { DAY, dateText, level, reputation, slots } from '@/game/engine';
 import { tl } from '@/game/format';
 import { useGame } from '@/store/game';
 
 import { mono } from './Monitor';
-import { colors, space } from './theme';
+import { colors, font, space } from './theme';
 
-/** Oyun saati 1. gün 08:00'de (İstanbul) başlar. */
-const START = 8 * 3_600_000;
+/** Oyun saati: bir oyun günü 24 oyun saati, gün 08:00'de başlar. */
+const START_H = 8;
 const ZONES = [
-  ['İSTANBUL', 0],
-  ['HAMBURG', -2],
-  ['DUBAİ', 1],
-  ['ŞANGHAY', 5],
+  ['İST', 0],
+  ['HAM', -2],
+  ['DXB', 1],
+  ['SHA', 5],
 ] as const;
 
-function hhmm(ms: number): string {
-  const m = Math.floor(ms / 60_000);
-  const h = (((Math.floor(m / 60) % 24) + 24) % 24).toString().padStart(2, '0');
-  return `${h}:${(m % 60).toString().padStart(2, '0')}`;
+function hhmm(clock: number, offH: number): string {
+  const mins = Math.floor((clock / DAY) * 24 * 60) + (START_H + offH) * 60;
+  const h = (((Math.floor(mins / 60) % 24) + 24) % 24).toString().padStart(2, '0');
+  return `${h}:${(((mins % 60) + 60) % 60).toString().padStart(2, '0')}`;
 }
 
 function Light({ label, on }: { label: string; on: boolean }) {
@@ -32,41 +33,51 @@ function Light({ label, on }: { label: string; on: boolean }) {
 }
 
 export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
-  const clock = useGame((s) => s.game.clock);
-  const cash = useGame((s) => s.game.cash);
-  const shipments = useGame((s) => s.game.shipments);
-  const slots = useGame((s) => s.game.slots);
-  const profit = useGame((s) => s.game.stats.profit);
-  const t = START + clock;
-  const day = Math.floor(t / 86_400_000) + 1;
-  const customsOk = !shipments.some((s) => s.customs?.status === 'aktif');
-  const slotsOk = shipments.length < slots;
-
+  const g = useGame((s) => s.game);
+  const speed = useGame((s) => s.speed);
+  const customsOk = !g.shipments.some((s) => s.customs?.status === 'aktif');
+  const n = slots(g);
   return (
     <View style={styles.bar}>
+      <View style={{ maxWidth: 170 }}>
+        <Text style={styles.kicker} numberOfLines={1}>
+          {title.toLocaleUpperCase('tr')}
+        </Text>
+        <Text style={[styles.firm, { color: g.profile.color || colors.ink }]} numberOfLines={1}>
+          {g.profile.firm || 'Dış Ticaret Patronu'}
+        </Text>
+      </View>
+      <View style={styles.sep} />
       <View>
-        <Text style={styles.kicker}>{title.toLocaleUpperCase('tr')}</Text>
-        <Text style={styles.firm}>Mahmutpaşa Ofisi · Gün {day}</Text>
+        <Text style={styles.date}>{dateText(g.clock)}</Text>
+        <View style={styles.clocks}>
+          {ZONES.map(([name, off]) => (
+            <Text key={name} style={[styles.clock, mono]}>
+              <Text style={styles.zone}>{name} </Text>
+              {hhmm(g.clock, off)}
+            </Text>
+          ))}
+        </View>
       </View>
       <View style={styles.sep} />
-      <View style={styles.clocks}>
-        {ZONES.map(([name, off]) => (
-          <View key={name} style={{ alignItems: 'center' }}>
-            <Text style={[styles.clock, mono]}>{hhmm(t + off * 3_600_000)}</Text>
-            <Text style={styles.zone}>{name}</Text>
-          </View>
-        ))}
+      <View style={{ gap: 2 }}>
+        <Light label={speed === 0 ? 'DURAKLATILDI' : `GÜMRÜK`} on={speed !== 0 && customsOk} />
+        <Light label={`YUVA ${g.shipments.length}/${n}`} on={g.shipments.length < n} />
       </View>
       <View style={styles.sep} />
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        <Light label="GÜMRÜK" on={customsOk} />
-        <Light label={`YUVA ${shipments.length}/${slots}`} on={slotsOk} />
+      <View>
+        <Text style={styles.small}>
+          SV <Text style={styles.strong}>{level(g)}</Text> · İTİBAR <Text style={styles.strong}>{reputation(g)}</Text>
+        </Text>
+        <Text style={[styles.small, mono]}>
+          $ {g.fx.usd.toFixed(2)} · € {g.fx.eur.toFixed(2)}
+        </Text>
       </View>
       <View style={{ marginLeft: 'auto', alignItems: 'flex-end' }}>
-        <Text style={[styles.cash, mono]} accessibilityLabel={`Nakit ${tl(cash)}`}>
-          {tl(cash)}
+        <Text style={[styles.cash, mono, g.cash < 0 && { color: colors.warn }]} accessibilityLabel={`Nakit ${tl(g.cash)}`}>
+          {tl(g.cash)}
         </Text>
-        <Text style={[styles.sub, mono, { color: profit >= 0 ? colors.profit : colors.warn }]}>Toplam kâr {tl(profit)}</Text>
+        <Text style={[styles.small, mono, { color: g.stats.profit >= 0 ? colors.profit : colors.warn }]}>Toplam kâr {tl(g.stats.profit)}</Text>
       </View>
     </View>
   );
@@ -74,15 +85,17 @@ export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
 
 const styles = StyleSheet.create({
   bar: { height: 40, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.s },
-  kicker: { fontSize: 9, letterSpacing: 2.2, fontWeight: '800', color: colors.gold },
-  firm: { fontSize: 13, fontWeight: '800', color: colors.ink },
+  kicker: { fontSize: 9, letterSpacing: 2, fontFamily: font.bold, color: colors.gold },
+  firm: { fontSize: 14, fontFamily: font.display },
   sep: { width: 1, height: 24, backgroundColor: colors.line },
-  clocks: { flexDirection: 'row', gap: space.m },
-  clock: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  zone: { fontSize: 8, letterSpacing: 1.2, color: colors.mute },
+  date: { fontSize: 11, fontFamily: font.semi, color: colors.ink },
+  clocks: { flexDirection: 'row', gap: space.s },
+  clock: { fontSize: 10, fontFamily: font.semi, color: colors.ink },
+  zone: { fontSize: 8, color: colors.mute, fontFamily: font.bold },
   lightRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   dot: { width: 7, height: 7, borderRadius: 4, shadowOpacity: 0.9, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
-  lightText: { fontSize: 9, letterSpacing: 1, color: colors.mute, fontWeight: '600' },
-  cash: { fontSize: 18, fontWeight: '800', color: colors.ink },
-  sub: { fontSize: 10 },
+  lightText: { fontSize: 9, letterSpacing: 1, color: colors.mute, fontFamily: font.bold },
+  small: { fontSize: 10, color: colors.mute, fontFamily: font.body },
+  strong: { color: colors.ink, fontFamily: font.bold },
+  cash: { fontSize: 19, fontFamily: font.displayX, color: colors.ink },
 });

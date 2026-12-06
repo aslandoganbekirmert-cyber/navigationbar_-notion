@@ -29,6 +29,18 @@
     "plugins": [
       "expo-router",
       [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/PatronSans-Regular.ttf",
+            "./assets/fonts/PatronSans-SemiBold.ttf",
+            "./assets/fonts/PatronSans-Bold.ttf",
+            "./assets/fonts/PatronKonteyner-Bold.ttf",
+            "./assets/fonts/PatronKonteyner-ExtraBold.ttf"
+          ]
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#060C16",

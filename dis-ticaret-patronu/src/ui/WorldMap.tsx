@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { CITIES } from '@/game/data/cities';
@@ -11,14 +11,14 @@ import { pathD, pointAt, project, projectPath, type ProjectedPath } from '@/game
 import { useGame } from '@/store/game';
 
 import { ModeGlyph } from './icons';
-import { colors, modeColor, radius, space } from './theme';
+import { colors, font, modeColor, radius, space } from './theme';
 
-const FONT = Platform.select({ ios: 'Helvetica Neue', default: 'sans-serif' });
+const FONT = font.semi;
 
 const REGIONS = {
   turkiye: { label: 'Türkiye', center: [33, 40] as const, width: 360 },
   avrupa: { label: 'Avrupa', center: [20, 44] as const, width: 600 },
-  dunya: { label: 'Dünya', center: [62, 30] as const, width: 1200 },
+  dunya: { label: 'Dünya', center: [25, 32] as const, width: 1750 },
 };
 type Region = keyof typeof REGIONS;
 
@@ -40,7 +40,7 @@ const Base = memo(function Base({ k }: { k: number }) {
       ))}
       {Object.values(CITIES).map((c) => {
         const [x, y] = project(c.pos);
-        const t = { x: x + 5 * k, y: y - 5 * k, fontSize: 11 * k, fontWeight: '600' as const, fontFamily: FONT };
+        const t = { x: x + 5 * k, y: y - 5 * k, fontSize: 11 * k, fontFamily: FONT };
         return (
           <G key={c.id}>
             <Circle cx={x} cy={y} r={2.6 * k} fill={colors.ink} />
@@ -107,13 +107,15 @@ export function WorldMap({ style, initialRegion = 'turkiye' }: { style?: StylePr
               />
             );
           })}
-          {Object.entries(depots).map(([cityId, items]) => {
+          {Object.entries(depots).map(([cityId, depot]) => {
+            const items = depot.items;
+            if (!CITIES[cityId]) return null;
             const [x, y] = project(CITIES[cityId].pos);
             return (
               <G key={`d${cityId}`}>
                 <Rect x={x - 22 * k} y={y + 6 * k} width={16 * k} height={12 * k} rx={2 * k} fill={colors.depot} stroke="#fff" strokeWidth={2 * k} />
                 {items.length > 0 && (
-                  <SvgText x={x - 14 * k} y={y + 15.5 * k} fontSize={9 * k} fontFamily={FONT} fontWeight="700" fill="#fff" textAnchor="middle">
+                  <SvgText x={x - 14 * k} y={y + 15.5 * k} fontSize={9 * k} fontFamily={FONT}  fill="#fff" textAnchor="middle">
                     {items.length}
                   </SvgText>
                 )}
@@ -171,5 +173,5 @@ const styles = StyleSheet.create({
   },
   regionBtn: { minHeight: 32, paddingHorizontal: space.m, justifyContent: 'center' },
   regionOn: { backgroundColor: colors.gold },
-  regionText: { fontSize: 12, fontWeight: '600', color: colors.ink },
+  regionText: { fontSize: 12, fontFamily: font.semi, color: colors.ink },
 });
