@@ -76,6 +76,24 @@ Her oyun döngüsü kısa ve keskin karar noktalarından oluşur:
   - Süreli kontratlar, ilk dakikalar için 5 adımlı rehber, kayıt ve sabah raporu, ürün fiyat grafiği.
   - Müdürler, kredi, patronun hayatı ve itibar, mağaza (yurt dışı ofis, kendi gemi, terminal), il ve Türkiye ligi.
   - Ses, titreşim, akan rakamlar, kur mini grafiği.
+- **Prototip v3 (oyun sahibinin istekleri):**
+  - Yatay ekran: harita hep açık, solda menü, paneller haritanın üstünde. Dikey telefonda "yatay çevir" uyarısı çıkar.
+  - Zorluk (Kolay / Normal / Zor):
+    - Ofis kirası, maaşlar, ardiye ve %20 geçici vergi.
+    - Aynı mal çok satılınca piyasa doyar.
+    - Elektronik ve kozmetikte model eskir.
+    - Rakipler kontrat kapar.
+    - Ofis büyütmek itibar ister.
+  - Yaşam sekmesi:
+    - Çizimli otomobil, konut, tekne, özel jet, şahsi eşya ve hayır modelleri.
+    - Araba renkleri seçilebilir, mülkler vitrinde görünür.
+    - Konut kira getirir, alınan her şey satılabilir.
+  - Ofis odası: kademeyle büyür, firma adı tabelada, alınan donanım ve tablo odada görünür, çalışanlar masalarda oturur.
+  - Firma adı oyunun başında seçilir, sonradan değiştirilebilir.
+  - Operasyon uzmanı işe alınabilir (maaşlı, her biri +1 sevkiyat).
+  - Filo: kendi tırı, besleyici gemisi ve kargo uçağı.
+    - Kiralığa göre navlun düşer, ama ekip ve bakım gideri her dakika işler.
+    - Kiralık deniz taşıması hat gemisinde yer ayırtma (booking) olarak anlatılır.
 - **Taşıma:** Sevkiyat yalnızca gemiyle değil; tır, kamyon, uçak ve diğer taşıma yollarıyla da yapılır.
 - **Keyfi harcamalar:** Oyuncu kazandığı parayı araba, ev gibi kişisel şeylere de harcayabilir.
 - **Ücretli içerik fikirleri:** Yeni limanlar, yurt dışında ofis açma, yeni gemiler.
