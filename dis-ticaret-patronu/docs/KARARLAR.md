@@ -8,7 +8,9 @@ Bu belge oyunun temel teknik ve ürün kararlarını tek yerde tutar. Bir karar 
 |---|---|
 | Platform | iOS ve Android, tek kod tabanı. Dikey ekran. |
 | Dil | Türkçe. Metinler ileride çeviri yapılabilecek şekilde tek yerde toplanır. |
-| Görsel yön | Sade harita odaklı: kum rengi kara, mavi deniz, her taşıma modunun tek rengi ve çizgi tipi. Prototip: `docs/prototip-harita.html`. |
+| Oyun türü | İşletme simülatörü: oyuncu bir dış ticaret lojistik firmasıdır; işleri elle yapar, firmayı büyütür. Ayrıntı: `docs/TASARIM.md`. |
+| Başlangıç | 81 ilden istenen biri. |
+| Görsel yön | 2D, gerçekçi ve ciddi. Ofis işleri masa başı ekranında, yükleme üstten görünen depoda. (Harita, idle ve çizgi film denemeleri reddedildi.) |
 | İlk mağaza sürümü | Tasarım belgesindeki Faz 1–3 (bkz. aşağıdaki yol haritası). |
 | Gelir | Reklam ve uygulama içi satın alma altyapısı kurulur, ilk sürümde kapalı başlar. |
 
