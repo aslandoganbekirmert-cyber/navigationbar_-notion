@@ -36,11 +36,14 @@ export function Button({
   );
 }
 
-export function Row({ label, value, color }: { label: string; value: string; color?: string }) {
+export function Row({ label, value, color, dense }: { label: string; value: string; color?: string; dense?: boolean }) {
+  const f = dense ? { fontSize: 12 } : null;
   return (
     <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={[styles.rowValue, color ? { color } : null]}>{value}</Text>
+      <Text style={[styles.rowLabel, f]}>{label}</Text>
+      <Text style={[styles.rowValue, f, color ? { color } : null]} numberOfLines={1}>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -59,7 +62,7 @@ export const styles = StyleSheet.create({
     gap: space.s,
   },
   btn: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.gold,
     borderRadius: radius.s,
     minHeight: 46,
     paddingHorizontal: space.l,

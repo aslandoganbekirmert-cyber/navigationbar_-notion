@@ -6,11 +6,12 @@ Bu belge oyunun temel teknik ve ürün kararlarını tek yerde tutar. Bir karar 
 
 | Konu | Karar |
 |---|---|
-| Platform | iOS ve Android, tek kod tabanı. Dikey ekran. |
+| Platform | iOS ve Android, tek kod tabanı. Yatay ekran (2026-12-06'dan beri; önce dikeydi). |
 | Dil | Türkçe. Metinler ileride çeviri yapılabilecek şekilde tek yerde toplanır. |
 | Oyun türü | İthalat & ihracat simülasyonu (oyun sahibinin ilk tasarım belgesi). Ayrıntı: `docs/TASARIM.md`. |
 | Başlangıç | 81 ilden istenen biri. |
 | Görsel yön | 2D, gerçekçi ve ciddi; karmaşık değil. Reddedilen yönler `docs/TASARIM.md` 7. bölümde. |
+| Arayüz | Komuta Odası · Gece Nöbeti (2026-12-06). Koyu tema, renkler `src/ui/theme.ts`. Ana ekran: üst şerit, solda sevkiyat monitörü, ortada harita, sağda fırsat ve kayıt, altta konsol. Ayrıntı: `docs/TASARIM.md` 7. bölüm. |
 | İlk mağaza sürümü | Tasarım belgesindeki Faz 1–3 (bkz. aşağıdaki yol haritası). |
 | Gelir | Reklam ve uygulama içi satın alma altyapısı kurulur, ilk sürümde kapalı başlar. |
 

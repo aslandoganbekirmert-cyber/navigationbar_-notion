@@ -13,7 +13,7 @@ export default function DepotScreen() {
   const depots = useGame((s) => s.game.depots);
   const sell = useGame((s) => s.sell);
   return (
-    <SafeAreaView style={kit.screen} edges={['top']}>
+    <SafeAreaView style={kit.screen} edges={['top', 'left', 'right']}>
       <TopBar title="Depo" />
       <ScrollView contentContainerStyle={kit.content}>
         {Object.entries(depots).map(([cityId, items]) => (

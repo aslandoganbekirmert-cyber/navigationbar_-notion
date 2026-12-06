@@ -20,7 +20,7 @@ export default function CompanyScreen() {
   const [confirm, setConfirm] = useState(false);
 
   return (
-    <SafeAreaView style={kit.screen} edges={['top']}>
+    <SafeAreaView style={kit.screen} edges={['top', 'left', 'right']}>
       <TopBar title="Şirket" />
       <ScrollView contentContainerStyle={kit.content}>
         <Card>
@@ -50,7 +50,7 @@ export default function CompanyScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: speed === n }}
                 onPress={() => setSpeed(n)}
-                style={{ flex: 1, minHeight: 44, borderRadius: radius.s, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: speed === n ? colors.ink : 'transparent' }}>
+                style={{ flex: 1, minHeight: 44, borderRadius: radius.s, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: speed === n ? colors.gold : 'transparent' }}>
                 <Text style={{ fontWeight: '600', color: speed === n ? colors.bg : colors.ink }}>{n}×</Text>
               </Pressable>
             ))}

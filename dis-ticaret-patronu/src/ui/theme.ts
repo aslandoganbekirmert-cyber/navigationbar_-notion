@@ -1,29 +1,33 @@
 import type { Mode } from '@/game/types';
 
+/** Komuta Odası · Gece Nöbeti paleti (docs/KARARLAR.md, 2026-12-06). */
 export const colors = {
-  bg: '#FBF7EE',
-  card: '#FFFFFF',
-  ink: '#1D2B33',
-  mute: '#56656C',
-  line: '#E6DDC6',
-  sea: '#A7D6E4',
-  land: '#F1E6C8',
-  edge: '#D3C190',
-  depot: '#8A5A00',
-  profit: '#137A3A',
-  warn: '#B4261A',
-  warnBg: '#FDECEA',
+  bg: '#060C16',
+  panel: '#0A1424',
+  card: '#0E1A2E',
+  ink: '#E6EEF8',
+  mute: '#7F93AD',
+  line: '#1A2C46',
+  sea: '#07101D',
+  land: '#13233A',
+  edge: '#24395A',
+  gold: '#E2B65C',
+  cyan: '#4FC3FF',
+  depot: '#E2B65C',
+  profit: '#5BE3A0',
+  warn: '#FF6B5E',
+  warnBg: '#2A1418',
 };
 
 export const modeColor: Record<Mode, string> = {
-  gemi: '#1561A3',
-  tir: '#C9471A',
-  tren: '#6E42A8',
-  ucak: '#0B7F64',
-  roro: '#A0306B',
+  gemi: '#4FC3FF',
+  tir: '#E2B65C',
+  tren: '#B9A7FF',
+  ucak: '#5BE3A0',
+  roro: '#FF8FC7',
 };
 
 export const riskLabel = { dusuk: 'Düşük risk', orta: 'Orta risk', yuksek: 'Yüksek risk' } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
-export const radius = { s: 10, m: 14, pill: 999 };
+export const radius = { s: 6, m: 8, pill: 999 };

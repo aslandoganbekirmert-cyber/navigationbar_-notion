@@ -25,7 +25,7 @@ export default function MarketScreen() {
   const list = offers.filter((o) => o.direction === dir);
 
   return (
-    <SafeAreaView style={kit.screen} edges={['top']}>
+    <SafeAreaView style={kit.screen} edges={['top', 'left', 'right']}>
       <TopBar title="Piyasa" />
       <ScrollView contentContainerStyle={kit.content}>
         <View style={{ flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.s, borderWidth: 1, borderColor: colors.line, padding: 4 }}>
@@ -35,7 +35,7 @@ export default function MarketScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: dir === d }}
               onPress={() => setDir(d)}
-              style={{ flex: 1, minHeight: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dir === d ? colors.ink : 'transparent' }}>
+              style={{ flex: 1, minHeight: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dir === d ? colors.gold : 'transparent' }}>
               <Text style={{ fontSize: 15, fontWeight: '600', color: dir === d ? colors.bg : colors.ink }}>{d === 'ithalat' ? 'İthalat' : 'İhracat'}</Text>
             </Pressable>
           ))}

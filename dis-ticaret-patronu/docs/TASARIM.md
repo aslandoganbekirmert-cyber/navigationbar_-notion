@@ -94,6 +94,27 @@ Her oyun döngüsü kısa ve keskin karar noktalarından oluşur:
   - Filo: kendi tırı, besleyici gemisi ve kargo uçağı.
     - Kiralığa göre navlun düşer, ama ekip ve bakım gideri her dakika işler.
     - Kiralık deniz taşıması hat gemisinde yer ayırtma (booking) olarak anlatılır.
+- **Arayüz yönü (2026-12-06): Komuta Odası · Gece Nöbeti.**
+  - Oyun sahibi 15 denemenin arasından bunu seçti (tasarım kanvası: K1).
+  - Yatay ekran. Üstte şerit: firma ve gün, dünya saatleri (İstanbul, Hamburg, Dubai, Şanghay), durum ışıkları, kasa.
+  - Ortada canlı harita "duvar ekranı" olarak durur.
+  - Solda monitör: aktif sevkiyatlar. Sağda monitörler: günün fırsatı ve kayıt; bir sevkiyat seçilince onun kartı.
+  - Altta konsol: bölümler fiziksel tuş gibi, sağda kırmızı "SEVKİYAT BAŞLAT".
+  - Renkler: zemin #060C16, panel #0A1424, çizgi #1A2C46, altın #E2B65C, camgöbeği #4FC3FF, kâr #5BE3A0, uyarı #FF6B5E.
+- **Onaylanan özellik planı (oyun sahibi: "hepsi okey").**
+  - Model atölyesindeki (`docs/model-atolyesi.html`) kararlar onaylandı:
+    - il avantajları ve şehir ofisi açılış bedelleri
+    - yurt dışı şubeler
+    - depo (kiralık ya da pahalı satın alma)
+    - reklam kuralları ve sade mağaza
+  - Önerilen 25 fikrin tamamı onaylandı ve üç aşamaya bölündü:
+
+| Aşama | İçerik |
+|---|---|
+| 1 · Çekirdek | İl avantajları, şehir ofisi, depo, belgeler, ödeme şekli, kariyer görevleri, krizler |
+| 2 · Büyüme | Yurt dışı şube, fuar, ticaret anlaşmaları, kota ve yaptırım, ülke ödeme riski, ülke tatilleri, pazarlık kültürü, kendi konteynerlerin, Ro-Ro, parsiyel yük, şoför sürüş saati, yakıt ve bakım, departmanlar, toplantı odası, çalışan memnuniyeti, vergi denetimi, ihracatçı birliği |
+| 3 · Derinlik | Demiryolu (BTK, Orta Koridor), emtia borsası, faktoring, enflasyon ve faiz, ahlaki seçimler, ihracat şampiyonluğu, ortak sevkiyat, holding kurma (çok oyunculu) |
+
 - **Taşıma:** Sevkiyat yalnızca gemiyle değil; tır, kamyon, uçak ve diğer taşıma yollarıyla da yapılır.
 - **Keyfi harcamalar:** Oyuncu kazandığı parayı araba, ev gibi kişisel şeylere de harcayabilir.
 - **Ücretli içerik fikirleri:** Yeni limanlar, yurt dışında ofis açma, yeni gemiler.
@@ -104,6 +125,7 @@ Her oyun döngüsü kısa ve keskin karar noktalarından oluşur:
 Bunlar oyun sahibi tarafından reddedildi; tekrar önerilmez:
 
 - Lacivert zemin + turuncu vurgulu kart/liste arayüzü (uygulama gibi duruyor)
+- Ana ekran denemelerinden seçilmeyenler: Ticaret Terminali, Gündüz, A1–A3, D1–D3, oyun yönleri G1–G3 (kanvasta duruyor, ileride parça alınabilir)
 - Sade harita prototipi ve ilk Expo sürümü (pasif, oyun hissi yok, ekonomi anlamsız)
 - Idle tycoon + renkli çizgi film görünümü
 - Tüccar yerine nakliye/lojistik firması simülatörü

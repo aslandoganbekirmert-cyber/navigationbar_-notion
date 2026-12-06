@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { CITIES } from '@/game/data/cities';
@@ -57,8 +57,8 @@ const Base = memo(function Base({ k }: { k: number }) {
   );
 });
 
-export function WorldMap() {
-  const [region, setRegion] = useState<Region>('turkiye');
+export function WorldMap({ style, initialRegion = 'turkiye' }: { style?: StyleProp<ViewStyle>; initialRegion?: Region }) {
+  const [region, setRegion] = useState<Region>(initialRegion);
   const [size, setSize] = useState({ w: 360, h: 360 });
   const shipments = useGame((s) => s.game.shipments);
   const clock = useGame((s) => s.game.clock);
@@ -80,8 +80,8 @@ export function WorldMap() {
   };
 
   return (
-    <View style={styles.wrap}>
-      <View style={styles.map} onLayout={onLayout}>
+    <View style={[styles.wrap, style]}>
+      <View style={[styles.map, style ? { flex: 1, height: undefined } : null]} onLayout={onLayout}>
         <Svg
           width="100%"
           height="100%"
@@ -160,8 +160,8 @@ const styles = StyleSheet.create({
   map: { height: 380, backgroundColor: colors.sea, overflow: 'hidden' },
   regions: {
     position: 'absolute',
-    top: space.m,
-    right: space.m,
+    top: space.s,
+    right: space.s,
     flexDirection: 'row',
     backgroundColor: colors.card,
     borderRadius: radius.s,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     overflow: 'hidden',
   },
-  regionBtn: { minHeight: 40, paddingHorizontal: space.m, justifyContent: 'center' },
-  regionOn: { backgroundColor: colors.ink },
-  regionText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  regionBtn: { minHeight: 32, paddingHorizontal: space.m, justifyContent: 'center' },
+  regionOn: { backgroundColor: colors.gold },
+  regionText: { fontSize: 12, fontWeight: '600', color: colors.ink },
 });
