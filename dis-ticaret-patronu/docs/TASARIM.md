@@ -68,6 +68,8 @@ Her oyun döngüsü kısa ve keskin karar noktalarından oluşur:
 - **Platform:** iOS ve Android.
 - **Başlangıç:** Oyuncu Türkiye'nin **81 ilinden istediği birinden** başlar.
 - **Görünüm:** **2D, gerçekçi ve ciddi.** 3D yok. Karmaşık olmayacak.
+- **Görsel referans (oyun sahibinin verdiği görsel):** Koyu lacivert zemin ve altın vurgular. Üstte sabit bilanço ile kur/haber bandı, altta Piyasa, Sevkiyat, Depo ve Şirket sekmeleri. Piyasa'da "Günün Fırsatı" kartı ve ticaret listesi var. Hedef bu görselin daha iyi hâli. Prototip: `docs/prototip-oyun.html`.
+- **Harita:** Gemiler, tırlar, uçaklar ve diğer taşıma araçları haritada nerede görünür. Ofisler, limanlar ve sınır kapıları da haritada yer alır.
 - **Taşıma:** Sevkiyat yalnızca gemiyle değil; tır, kamyon, uçak ve diğer taşıma yollarıyla da yapılır.
 - **Keyfi harcamalar:** Oyuncu kazandığı parayı araba, ev gibi kişisel şeylere de harcayabilir.
 - **Ücretli içerik fikirleri:** Yeni limanlar, yurt dışında ofis açma, yeni gemiler.
