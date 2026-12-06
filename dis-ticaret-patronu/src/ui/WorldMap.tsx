@@ -14,6 +14,7 @@ import { ModeGlyph } from './icons';
 import { colors, font, modeColor, radius, space } from './theme';
 
 const FONT = font.semi;
+const MAJOR = new Set(['istanbul', 'izmir', 'mersin', 'ankara']);
 
 const REGIONS = {
   turkiye: { label: 'Türkiye', center: [33, 40] as const, width: 360 },
@@ -40,6 +41,8 @@ const Base = memo(function Base({ k }: { k: number }) {
       ))}
       {Object.values(CITIES).map((c) => {
         const [x, y] = project(c.pos);
+        // Uzak görünümde Türkiye'deki küçük şehirlerin adı birbirine biner: yalnızca nokta kalır.
+        if (k > 1.15 && c.domestic && !MAJOR.has(c.id)) return <Circle key={c.id} cx={x} cy={y} r={2.2 * k} fill={colors.mute} />;
         const t = { x: x + 5 * k, y: y - 5 * k, fontSize: 11 * k, fontFamily: FONT };
         return (
           <G key={c.id}>
@@ -162,7 +165,7 @@ const styles = StyleSheet.create({
   map: { height: 380, backgroundColor: colors.sea, overflow: 'hidden' },
   regions: {
     position: 'absolute',
-    top: space.s,
+    top: 28,
     right: space.s,
     flexDirection: 'row',
     backgroundColor: colors.card,

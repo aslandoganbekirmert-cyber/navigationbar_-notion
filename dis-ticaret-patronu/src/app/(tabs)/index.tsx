@@ -1,24 +1,24 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { CITIES } from '@/game/data/cities';
 import { MODES } from '@/game/data/modes';
 import { PRODUCTS } from '@/game/data/products';
 import { ROUTE_BY_ID } from '@/game/data/routes';
-import { progress } from '@/game/engine';
+import { defaultOptions, progress, quote } from '@/game/engine';
 import { signedTl, tl } from '@/game/format';
-import { errorText, useGame } from '@/store/game';
-import { CommandHeader } from '@/ui/CommandHeader';
+import { useGame } from '@/store/game';
+import { DecisionCard } from '@/ui/Decisions';
 import { ModeIcon } from '@/ui/icons';
-import { Button, styles as kit } from '@/ui/kit';
-import { Monitor, mono } from '@/ui/Monitor';
+import { Bar, Button, Empty, Screen, T } from '@/ui/kit';
+import { Monitor } from '@/ui/Monitor';
+import { NewsTicker } from '@/ui/NewsTicker';
 import { ShipmentCard, statusText } from '@/ui/ShipmentCard';
 import { colors, modeColor, space } from '@/ui/theme';
 import { Toast } from '@/ui/Toast';
 import { WorldMap } from '@/ui/WorldMap';
 
-const SIDE = 196;
+const SIDE = 200;
 
 function Shipments() {
   const shipments = useGame((s) => s.game.shipments);
@@ -28,7 +28,7 @@ function Shipments() {
   return (
     <Monitor title="AKTİF SEVKİYAT" light={colors.cyan} right={String(shipments.length)} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ gap: 2 }}>
-        {shipments.length === 0 && <Text style={kit.small}>Yolda sefer yok. Sevkiyat başlat.</Text>}
+        {shipments.length === 0 && <Empty>Yolda sefer yok. Piyasadan bir teklif seç.</Empty>}
         {shipments.map((sh) => {
           const route = ROUTE_BY_ID[sh.routeId];
           const c = modeColor[route.mode];
@@ -40,22 +40,20 @@ function Shipments() {
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               onPress={() => select(on ? undefined : sh.id)}
-              style={{ paddingVertical: 5, paddingHorizontal: 4, borderRadius: 4, backgroundColor: on ? 'rgba(255,255,255,0.05)' : 'transparent', gap: 3 }}>
+              style={{ paddingVertical: 5, paddingHorizontal: 4, borderRadius: 4, backgroundColor: on ? 'rgba(255,255,255,0.06)' : 'transparent', gap: 3 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <ModeIcon mode={route.mode} size={14} color={c} />
-                <Text style={{ flex: 1, color: colors.ink, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+                <T v="title" style={{ flex: 1, fontSize: 12 }} lines={1}>
                   {PRODUCTS[sh.productId].name}
-                </Text>
-                <Text style={[mono, { fontSize: 10, color: alert ? colors.warn : c }]} numberOfLines={1}>
+                </T>
+                <T v="tiny" color={alert ? colors.warn : c} lines={1}>
                   {statusText(sh, clock)}
-                </Text>
+                </T>
               </View>
-              <Text style={{ fontSize: 10, color: colors.mute }} numberOfLines={1}>
+              <T v="tiny" lines={1}>
                 {CITIES[route.from].name} → {CITIES[route.to].name}
-              </Text>
-              <View style={{ height: 3, backgroundColor: colors.line, borderRadius: 2, overflow: 'hidden' }}>
-                <View style={{ height: 3, width: `${progress(sh, clock) * 100}%`, backgroundColor: alert ? colors.warn : c }} />
-              </View>
+              </T>
+              <Bar value={progress(sh, clock)} color={alert ? colors.warn : c} height={3} />
             </Pressable>
           );
         })}
@@ -65,45 +63,42 @@ function Shipments() {
 }
 
 function BestOffer() {
-  const offers = useGame((s) => s.game.offers);
-  const buy = useGame((s) => s.buy);
-  const [msg, setMsg] = useState<string | null>(null);
-  const best = offers.reduce<(typeof offers)[number] | undefined>((b, o) => (!b || o.value - o.cost > b.value - b.cost ? o : b), undefined);
-  if (!best) {
+  const g = useGame((s) => s.game);
+  let best: { id: string; profit: number } | undefined;
+  for (const o of g.offers) {
+    const p = quote(g, o, defaultOptions(o)).profit;
+    if (!best || p > best.profit) best = { id: o.id, profit: p };
+  }
+  const o = best && g.offers.find((x) => x.id === best.id);
+  if (!o || !best) {
     return (
       <Monitor title="GÜNÜN FIRSATI">
-        <Text style={kit.small}>Yeni teklifler bekleniyor.</Text>
+        <T v="small">Yeni teklifler bekleniyor.</T>
       </Monitor>
     );
   }
-  const route = ROUTE_BY_ID[best.routeId];
+  const route = ROUTE_BY_ID[o.routeId];
   return (
-    <Monitor title="GÜNÜN FIRSATI" right={best.direction === 'ithalat' ? 'İTHALAT' : 'İHRACAT'}>
+    <Monitor title="GÜNÜN FIRSATI" right={o.direction === 'ithalat' ? 'İTHALAT' : 'İHRACAT'}>
       <View style={{ gap: 3 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <ModeIcon mode={route.mode} size={16} color={modeColor[route.mode]} />
-          <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800', flex: 1 }} numberOfLines={1}>
-            {PRODUCTS[best.productId].name}
-          </Text>
+          <T v="title" style={{ flex: 1 }} lines={1}>
+            {PRODUCTS[o.productId].name}
+          </T>
         </View>
-        <Text style={{ fontSize: 10, color: colors.mute }} numberOfLines={1}>
-          {CITIES[route.from].name} → {CITIES[route.to].name} · {MODES[route.mode].name} · {best.volume}
-        </Text>
+        <T v="tiny" lines={1}>
+          {CITIES[route.from].name} → {CITIES[route.to].name} · {MODES[route.mode].name} · {o.volume}
+        </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, gap: space.s }}>
           <View>
-            <Text style={[mono, { color: colors.profit, fontSize: 15, fontWeight: '800' }]}>{signedTl(best.value - best.cost)}</Text>
-            <Text style={[mono, { color: colors.mute, fontSize: 10 }]}>Maliyet {tl(best.cost)}</Text>
+            <T v="bignum" color={best.profit >= 0 ? colors.profit : colors.warn} style={{ fontSize: 15 }}>
+              {signedTl(best.profit)}
+            </T>
+            <T v="tiny">Mal {tl(o.cost)}</T>
           </View>
-          <Button
-            label="ONAYLA"
-            onPress={() => {
-              const err = buy(best.id);
-              setMsg(err ? errorText[err] : null);
-            }}
-            style={{ minHeight: 36, paddingHorizontal: space.m }}
-          />
+          <Button size="s" label="İNCELE" onPress={() => router.push({ pathname: '/siparis/[id]', params: { id: o.id } })} />
         </View>
-        {msg && <Text style={{ color: colors.warn, fontSize: 11 }}>{msg}</Text>}
       </View>
     </Monitor>
   );
@@ -114,10 +109,10 @@ function Log() {
   return (
     <Monitor title="KAYIT" light={colors.profit} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ gap: 5 }}>
-        {log.slice(-6).reverse().map((e) => (
-          <Text key={e.id} style={{ color: colors.ink, fontSize: 11, lineHeight: 15 }}>
+        {log.slice(0, 12).map((e) => (
+          <T key={e.id} v="small" color={colors.ink} style={{ fontSize: 11, lineHeight: 15 }}>
             {e.text}
-          </Text>
+          </T>
         ))}
       </ScrollView>
     </Monitor>
@@ -126,26 +121,28 @@ function Log() {
 
 export default function CommandRoom() {
   const shipments = useGame((s) => s.game.shipments);
+  const decisions = useGame((s) => s.game.decisions);
   const selectedId = useGame((s) => s.selectedId);
-  const [error, setError] = useState<string | null>(null);
   const selected = shipments.find((s) => s.id === selectedId) ?? shipments.find((s) => s.customs?.status === 'aktif');
 
   return (
-    <SafeAreaView style={kit.screen} edges={['top', 'left', 'right']}>
-      <CommandHeader />
-      <View style={{ flex: 1, flexDirection: 'row', gap: 6, paddingHorizontal: space.s, paddingBottom: 2 }}>
+    <Screen title="Komuta Odası">
+      <View style={{ flex: 1, flexDirection: 'row', gap: 6 }}>
         <View style={{ width: SIDE }}>
           <Shipments />
         </View>
         <View style={{ flex: 1, borderRadius: 6, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
           <WorldMap style={{ flex: 1 }} initialRegion="avrupa" />
+          <NewsTicker />
           <Toast />
         </View>
         <View style={{ width: SIDE + 8, gap: 6 }}>
-          {selected ? (
+          {decisions.length > 0 || selected ? (
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }}>
-              {error && <Text style={{ color: colors.warn, fontSize: 12 }}>{error}</Text>}
-              <ShipmentCard shipment={selected} onError={setError} dense />
+              {decisions.map((d) => (
+                <DecisionCard key={d.id} d={d} />
+              ))}
+              {selected && <ShipmentCard shipment={selected} dense />}
             </ScrollView>
           ) : (
             <>
@@ -155,6 +152,6 @@ export default function CommandRoom() {
           )}
         </View>
       </View>
-    </SafeAreaView>
+    </Screen>
   );
 }

@@ -8,9 +8,12 @@
     "scheme": "disticaretpatronu",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.disticaretpatronu.oyun",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "requireFullScreen": true
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +23,11 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.disticaretpatronu.oyun"
+      "package": "com.disticaretpatronu.oyun",
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "single",
@@ -53,6 +60,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#060C16"
+    "backgroundColor": "#060C16",
+    "description": "Türkiye'den dünyaya ithalat ve ihracat yap, filonu ve şirketini büyüt."
   }
 }

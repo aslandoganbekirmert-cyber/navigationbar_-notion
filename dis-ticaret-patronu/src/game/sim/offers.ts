@@ -16,10 +16,12 @@ const OFFER_REFRESH = 2 * DAY;
 const BASE_OFFERS = 7;
 
 const MARGIN: Record<Risk, [number, number]> = {
-  dusuk: [0.1, 0.16],
-  orta: [0.15, 0.24],
-  yuksek: [0.22, 0.34],
+  dusuk: [0.08, 0.15],
+  orta: [0.12, 0.22],
+  yuksek: [0.18, 0.32],
 };
+/** Toptancı depodaki malı piyasa değerinin %92'sine alır (actions.ts sellStock). */
+export const WHOLESALE = 0.92;
 
 function pctFor(s: GameState, kind: 'sellBonus' | 'buyDiscount', productId: string, r: RouteDef): number {
   const prod = PRODUCTS[productId];
@@ -67,7 +69,14 @@ function makeOffer(s: GameState, routes: RouteDef[], tag?: Offer['tag']): Offer 
   if (direction === 'ihracat' && country === 'iq' && hasBranchIn(s, 'iq') && (prod.category === 'insaat' || prod.category === 'gida')) margin += 0.2;
   if (direction === 'ihracat' && country === 'de' && hasBranchIn(s, 'de')) margin += 0.1;
   if (s.life.includes('togu') && direction === 'ihracat' && prod.category === 'sanayi') margin += 0.03;
-  const value = round100(cost * (1 + margin));
+  // Değer, mal + kiralık navlun üzerinden hesaplanır; ihracatta aracı komisyonu ve akreditif masrafı,
+  // ithalatta toptan satış iskontosu ve gümrük vergisi fiyata gömülüdür. Şube açan oyuncu komisyondan kurtulur.
+  const freight = baseFreight(s, r, volume);
+  const base = cost + freight;
+  const value =
+    direction === 'ihracat'
+      ? round100((base * (1 + margin)) / (1 - 0.1 - BANK.lcFee) / (1 - COUNTRIES[country].exportDuty * 0.3))
+      : round100((base * (1 + margin) * (1 + COUNTRIES[country].importDuty)) / WHOLESALE);
   const offer: Offer = {
     id: id(s, 'o'),
     routeId: r.id,
@@ -75,13 +84,12 @@ function makeOffer(s: GameState, routes: RouteDef[], tag?: Offer['tag']): Offer 
     direction,
     volume,
     cost: round100(cost),
-    freight: 0,
+    freight,
     value,
     docs: direction === 'ihracat' ? COUNTRIES[country].docs(prod.category) : [],
     expiresAt: s.clock + OFFER_LIFETIME,
     tag: tag ?? (prod.tender ? 'ihale' : undefined),
   };
-  offer.freight = baseFreight(s, r, volume);
   if (direction === 'ihracat') {
     offer.currency = COUNTRIES[country].currency;
     offer.valueFx = Math.round(value / s.fx[offer.currency]);
@@ -210,6 +218,8 @@ export function quote(s: GameState, offer: Offer, o: OrderOptions): Quote {
     if (o.hedge) hedgeFee = round100(offer.value * BANK.hedgeFee);
     if (o.payment === 'mal') notes.push(`Mal mukabili: alıcı 30 gün sonra öder, ödememe riski %${Math.round(country.payRisk * 100)}.`);
   } else {
+    income *= WHOLESALE;
+    notes.push('Gelir, depoya inince toptancıya satış (%92) varsayımıyla. Pazarlıkla daha fazlası alınabilir.');
     const freeZone = officeProvinces(s).some((p) => p.mods.freeZone && p.id === r.to);
     duty = freeZone ? 0 : round100(offer.cost * country.importDuty);
     if (freeZone) notes.push('Serbest bölge: gümrük vergisi yok.');
@@ -233,7 +243,7 @@ export function buyOffer(state: GameState, offerId: string, options?: OrderOptio
   const o = options ?? defaultOptions(offer);
   if (state.shipments.length >= slots(state)) return fail(state, 'yuva');
   const q = quote(state, offer, o);
-  if (state.cash < q.total) return fail(state, 'nakit');
+  if (state.cash < q.total + q.emptyReturn) return fail(state, 'nakit');
   const r = ROUTE_BY_ID[offer.routeId];
   if (o.vehicleId) {
     const v = state.fleet.find((x) => x.id === o.vehicleId);
@@ -282,7 +292,8 @@ export function buyOffer(state: GameState, offerId: string, options?: OrderOptio
       at: rand(s, 0.55, 0.9),
       place: r.customsPlace,
       fee: Math.max(px(s, 2500), round100(offer.cost * (sh.docsOk ? 0.03 : 0.06))),
-      waitMs: Math.max(DAY, r.days * DAY * 0.25),
+      // Rengır Vog: patron limana bizzat gider, bekleme %30 kısalır.
+      waitMs: Math.max(DAY, r.days * DAY * 0.25) * (s.life.includes('rengir') ? 0.7 : 1),
       status: 'beklemede',
     };
   }

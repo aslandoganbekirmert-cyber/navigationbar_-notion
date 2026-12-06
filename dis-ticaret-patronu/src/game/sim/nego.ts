@@ -1,4 +1,5 @@
 import { CITIES } from '../data/cities';
+import { tl } from '../format';
 import { COUNTRIES } from '../data/countries';
 import { ROUTE_BY_ID } from '../data/routes';
 import type { GameState } from '../types';
@@ -66,7 +67,7 @@ export function startNego(state: GameState, target: NegoTarget): { state: GameSt
     tea: c.tea,
     teaUsed: 0,
     bluffResist: c.bluffResist,
-    lines: [`${c.name} masada. ${side === 'sat' ? 'Teklifi' : 'İstediği'}: ${negoPrice({ base, side, mult: 1 } as Nego)}`],
+    lines: [`${c.name} masada. ${side === 'sat' ? 'Teklifi' : 'İstediği'}: ${tl(negoPrice({ base, side, mult: 1 } as Nego))}`],
     status: 'masada',
   };
   return { state: s, nego };
@@ -97,7 +98,7 @@ export function negoStep(state: GameState, nego: Nego, move: NegoMove): { state:
   const say = (t: string) => n.lines.push(t);
   if (move === 'kabul') {
     n.status = 'anlasma';
-    say(`Anlaşma: ${negoPrice(n)}`);
+    say(`Anlaşma: ${tl(negoPrice(n))}`);
     const r = close(s, n);
     return { state: r.state, nego: n, error: r.error };
   }
@@ -130,14 +131,14 @@ export function negoStep(state: GameState, nego: Nego, move: NegoMove): { state:
     } else {
       n.mult = Math.min(n.limit, n.mult + gap * rand(s, 0.35, 0.6));
       n.mood -= 12;
-      say(`Biraz esnedi: ${negoPrice(n)}`);
+      say(`Biraz esnedi: ${tl(negoPrice(n))}`);
     }
   } else if (move === 'blof') {
     const p = clamp(1 - n.bluffResist + reputation(s) / 250, 0.05, 0.9);
     if (rand(s) < p) {
       n.mult = n.mult + (n.limit - n.mult) * rand(s, 0.7, 1);
       n.mood -= 10;
-      say(`“Başka alıcım var” işe yaradı: ${negoPrice(n)}`);
+      say(`“Başka alıcım var” işe yaradı: ${tl(negoPrice(n))}`);
     } else {
       n.mood -= 35;
       n.mult = Math.max(1, n.mult - 0.01);
@@ -151,6 +152,6 @@ export function negoStep(state: GameState, nego: Nego, move: NegoMove): { state:
       const id = n.target.id;
       s.offers = s.offers.filter((o) => o.id !== id);
     }
-  } else if (n.rounds === 0) say(`Tur bitti. Son teklif: ${negoPrice(n)}. Kabul et ya da kalk.`);
+  } else if (n.rounds === 0) say(`Tur bitti. Son teklif: ${tl(negoPrice(n))}. Kabul et ya da kalk.`);
   return { state: s, nego: n };
 }

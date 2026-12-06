@@ -309,7 +309,7 @@ export function attendFair(state: GameState): ActionResult {
 export function rentDepot(state: GameState, city: string, size: DepotSize, months: number): ActionResult {
   const d = state.depots[city];
   if (!d) return fail(state, 'yok');
-  if (d.kind === 'mulk') return fail(state, 'var');
+  if (d.kind !== 'ardiye') return fail(state, 'var');
   const s = clone(state);
   const disc = months >= 12 ? 0.85 : months >= 6 ? 0.92 : 1;
   const rent = round100(px(s, DEPOT_SIZES[size].rent) * disc * ((PROVINCE_BY_ID[city]?.mods.rent ?? 1) > 1 ? 1.3 : 1));

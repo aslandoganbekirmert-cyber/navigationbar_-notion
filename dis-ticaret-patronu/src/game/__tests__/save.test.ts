@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
 
+// eslint-disable-next-line import/first -- mock önce tanımlanmalı
 import { migrateSave } from '../../store/game';
 
 describe('kayıt taşıma', () => {

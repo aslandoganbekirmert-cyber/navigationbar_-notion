@@ -95,7 +95,7 @@ export function monthlyCosts(s: GameState): { label: string; amount: number }[] 
   }
   for (const [city, d] of Object.entries(s.depots)) {
     const name = CITIES[city]?.name ?? city;
-    if (d.kind === 'kira' && d.rent) rows.push({ label: `${name} kiralık depo`, amount: px(s, d.rent) });
+    if (d.kind === 'kira' && d.rent) rows.push({ label: `${name} kiralık depo`, amount: d.rent });
     if (d.kind === 'mulk' && d.size) rows.push({ label: `${name} depo bakım ve vergi`, amount: px(s, DEPOT_SIZES[d.size].upkeep * (d.upgrades.includes('gunes') ? 0.4 : 1)) });
     if (d.kind === 'mulk' && d.upgrades.includes('kiraya')) {
       const free = Math.max(0, depotCapacity(s, city) - depotUsed(s, city));

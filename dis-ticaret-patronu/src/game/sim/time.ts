@@ -2,18 +2,18 @@ import { CITIES } from '../data/cities';
 import { BRANCHES, DEPARTMENTS, FAIRS } from '../data/company';
 import { COUNTRIES } from '../data/countries';
 import { ARDIYE } from '../data/depots';
-import { VEHICLES, VEHICLE_BY_ID } from '../data/fleet';
+import { VEHICLE_BY_ID } from '../data/fleet';
 import { COMMODITIES } from '../data/market';
 import { VOLUMES } from '../data/modes';
 import { PRODUCTS } from '../data/products';
-import { ROUTE_BY_ID, ROUTES } from '../data/routes';
+import { ROUTE_BY_ID } from '../data/routes';
 import { signedTl, tl } from '../format';
 import type { EventKind, GameState, LogEntry, Shipment } from '../types';
-import { DAY, MONTH_DAYS, YEAR_DAYS, chance, clamp, clone, dayOf, id, log, news, pick, px, rand, round100, yearDay } from './core';
+import { DAY, MONTH_DAYS, MONTH_NAMES, YEAR_DAYS, chance, clamp, clone, dayOf, id, log, news, pick, px, rand, round100, yearDay } from './core';
 import { refreshOffers } from './offers';
 import { checkQuests } from './quests';
 import { depotCapacity, domesticEnd, hasDept, level, monthlyCosts, routeCountry } from './select';
-import { EVENT_DELAY, eventOn, onHoliday, routeHit } from './world';
+import { EVENT_DELAY, routeHit } from './world';
 
 // ---------- sevkiyatlar ----------
 
@@ -250,8 +250,8 @@ function stepDepots(s: GameState, events: LogEntry[]): void {
       const teu = VOLUMES[it.volume]?.teu ?? 1;
       used += teu;
       const stored = (s.clock - it.arrivedAt) / DAY;
-      if (used > cap) {
-        const extra = Math.max(0, stored - ARDIYE.freeDays);
+      if (used > cap && stored > ARDIYE.freeDays) {
+        const extra = stored - ARDIYE.freeDays;
         fee += px(s, ARDIYE.perTeuDay) * teu * Math.pow(ARDIYE.growth, Math.min(20, extra));
       }
       const prod = PRODUCTS[it.productId];
@@ -453,7 +453,8 @@ function monthEnd(s: GameState, events: LogEntry[]): void {
     log(s, `Ay sonu lig sıralaman: ${rank}. sıra`, events);
     if (rank <= 3) {
       s.rep = Math.min(100, s.rep + (4 - rank));
-      s.awards.push(`Ay ${Math.floor(dayOf(s.clock) / MONTH_DAYS)}: ligde ${rank}.`);
+      const m = Math.floor(dayOf(s.clock) / MONTH_DAYS);
+      s.awards.push(`${MONTH_NAMES[(m - 1 + 12) % 12]} · ${Math.ceil(m / 12)}. yıl: ligde ${rank}.`);
     }
     if (rank <= 10 && !s.fleet.some((v) => v.modelId === 'skandar') && s.awards.filter((a) => a.includes('ligde')).length >= 3) {
       s.fleet.push({ id: id(s, 'v'), modelId: 'skandar', condition: 100, busyUntil: 0, trips: 0 });
