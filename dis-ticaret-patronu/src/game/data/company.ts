@@ -1,10 +1,26 @@
-export const LEVELS = [0, 120, 400, 900, 1_900, 3_800, 7_500, 14_000, 26_000, 50_000];
+/** Seviye eşikleri (XP). İlk seviyeler hızlı gelir: oyuncu ilk 15 dakikada 2–3 seviye görür. */
+export const LEVELS = [0, 50, 160, 380, 800, 1_600, 3_200, 6_000, 11_000, 20_000];
+
+/**
+ * Büyüme merdiveni: net varlığa göre unvan. Her basamak bir kez ödül verir.
+ * worth: 1. yıl fiyatıyla eşik (fiyat endeksiyle büyür).
+ */
+export const RANKS = [
+  { id: 'esnaf', name: 'Esnaf', worth: 0, muhur: 0, cash: 0, desc: 'İlk kontratlarını kovalıyorsun.' },
+  { id: 'tuccar', name: 'Tüccar', worth: 2_000_000, muhur: 10, cash: 250_000, desc: 'Piyasa adını duymaya başladı.' },
+  { id: 'ihracatci', name: 'İhracatçı', worth: 8_000_000, muhur: 15, cash: 1_000_000, desc: 'Düzenli müşterilerin ve kendi filon var.' },
+  { id: 'firma', name: 'Dış Ticaret A.Ş.', worth: 30_000_000, muhur: 25, cash: 3_000_000, desc: 'Birden çok ilde ofis, yurt dışında şube.' },
+  { id: 'grup', name: 'Ticaret Grubu', worth: 120_000_000, muhur: 40, cash: 10_000_000, desc: 'Sektörün büyükleri arasında.' },
+  { id: 'holding', name: 'Holding', worth: 500_000_000, muhur: 60, cash: 40_000_000, desc: 'Ülke ekonomisinde sözü geçen bir yapı.' },
+  { id: 'dev', name: 'Dünya Devi', worth: 2_500_000_000, muhur: 100, cash: 0, desc: 'Dünya ticaretinin baş aktörlerinden.' },
+];
 
 export const OFFICE_TIERS = [
-  { tier: 1, name: 'Laleli’de han odası', desc: '1 masa · sen ve bir telefon', rent: 18_000, slots: 2, cost: 0, level: 1, rep: 0 },
-  { tier: 2, name: 'Plaza ofisi · Şişli', desc: '4 masa · 2 personel', rent: 95_000, slots: 4, cost: 2_500_000, level: 3, rep: 10 },
-  { tier: 3, name: 'Levent’te yönetim katı', desc: 'Patron odası · toplantı odası · Boğaz manzarası', rent: 420_000, slots: 6, cost: 15_000_000, level: 5, rep: 30 },
-  { tier: 4, name: 'Operasyon merkezi', desc: '16 operatör · 7/24 filo takibi', rent: 1_600_000, slots: 10, cost: 80_000_000, level: 7, rep: 50 },
+  // Adın başına merkez ilin adı gelir (officeName).
+  { tier: 1, name: 'ticaret ofisi', desc: '2 masa · sen ve bir operasyon uzmanı · şehir manzaralı pencere', rent: 30_000, slots: 3, cost: 0, level: 1, rep: 0 },
+  { tier: 2, name: 'iş merkezi katı', desc: '6 masa · toplantı odası · 4 personel', rent: 110_000, slots: 4, cost: 2_000_000, level: 3, rep: 10 },
+  { tier: 3, name: 'plaza yönetim katı', desc: 'Patron odası · toplantı salonu · panoramik manzara', rent: 420_000, slots: 6, cost: 12_000_000, level: 5, rep: 30 },
+  { tier: 4, name: 'genel merkez', desc: 'Operasyon salonu · 16 operatör · 7/24 filo takibi', rent: 1_600_000, slots: 10, cost: 60_000_000, level: 7, rep: 50 },
 ];
 
 export const DECOR = [

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { PRODUCTS } from '@/game/data/products';
 import { VOLUMES } from '@/game/data/modes';
-import { sellStock, stockValue, transitSell } from '@/game/engine';
+import { negoBlocked, sellStock, stockValue, transitSell } from '@/game/engine';
 import { signedTl, tl } from '@/game/format';
 import type { GameState } from '@/game/types';
 import { useGame } from '@/store/game';
@@ -20,6 +20,7 @@ export function StockList({ g, city }: { g: GameState; city: string }) {
   const antrepo = d.upgrades.includes('antrepo');
   const soguk = d.upgrades.includes('soguk');
   const fees = ardiyeDaily(g, city).byItem;
+  const blocked = negoBlocked(d, g.clock);
 
   const nego = (id: string) => {
     if (openNego({ kind: 'stock', city, id })) {
@@ -32,6 +33,11 @@ export function StockList({ g, city }: { g: GameState; city: string }) {
     <ScrollView contentContainerStyle={s.list}>
       <T v="kicker">{cityName(city).toLocaleUpperCase('tr')} · STOK</T>
       <ErrorLine error={error} />
+      {blocked ? (
+        <T v="tiny" color={colors.warn}>
+          Depo yazılımı çalışmıyor: düzelene kadar pazarlık yapılamaz. Yazılım sekmesinden düzeltebilirsin.
+        </T>
+      ) : null}
       {d.items.length === 0 ? <Empty>Bu depo boş. İthalat seferleri buraya iner.</Empty> : null}
       {d.items.map((it) => {
         const p = PRODUCTS[it.productId];
@@ -68,7 +74,7 @@ export function StockList({ g, city }: { g: GameState; city: string }) {
             ) : null}
             <View style={s.actions}>
               <Button size="s" kind="secondary" label={`Toptancıya sat · ${tl(wholesale)}`} hint="Değerin %92'si, hemen nakit" onPress={() => act((st) => sellStock(st, city, it.id))} />
-              <Button size="s" label="Pazarlık" hint="Alıcıyla masaya otur, daha iyi fiyat dene" onPress={() => nego(it.id)} />
+              <Button size="s" label="Pazarlık" disabled={blocked} hint={blocked ? 'Depo yazılımı çöktü' : 'Alıcıyla masaya otur, daha iyi fiyat dene'} onPress={() => nego(it.id)} />
               {antrepo ? <Button size="s" kind="secondary" label={`Transit sat · ${tl(transit)}`} hint="Türkiye'ye sokmadan yurt dışına sat: vergi yok, %5 fazla" onPress={() => act((st) => transitSell(st, city, it.id))} /> : null}
             </View>
           </View>

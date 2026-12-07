@@ -1,15 +1,16 @@
 import { CITIES } from '../data/cities';
-import { BRANCHES, DECOR, DEPARTMENTS, LEVELS, OFFICE_TIERS, UNION } from '../data/company';
+import { BRANCHES, DECOR, DEPARTMENTS, LEVELS, OFFICE_TIERS, RANKS, UNION } from '../data/company';
 import { COUNTRIES } from '../data/countries';
 import { DEPOT_SIZES } from '../data/depots';
+import { BILLING_SAVING, DEPOT_ROLES, ROLE_IDS, VENDOR_BY_ID } from '../data/depotOps';
 import { VEHICLE_BY_ID } from '../data/fleet';
 import { LIFE_BY_ID } from '../data/life';
 import { BANK } from '../data/market';
 import { VOLUMES } from '../data/modes';
 import { PROVINCE_BY_ID, type Province } from '../data/provinces';
 import { ROUTES, ROUTE_BY_ID } from '../data/routes';
-import type { GameState, RouteDef } from '../types';
-import { DAY, clamp, px } from './core';
+import type { Depot, GameState, RouteDef } from '../types';
+import { DAY, clamp, px, round100 } from './core';
 
 export function level(s: GameState): number {
   let lv = 1;
@@ -31,10 +32,15 @@ export function reputation(s: GameState): number {
 }
 
 export function slots(s: GameState): number {
-  return OFFICE_TIERS[s.office.tier - 1].slots + (hasDept(s, 'lojistik') ? 2 : 0) + s.cityOffices.length;
+  return OFFICE_TIERS[s.office.tier - 1].slots + (hasDept(s, 'lojistik') ? 2 : 0) + s.cityOffices.length + (s.extraSlots ?? 0);
 }
 
 export const startProvince = (s: GameState): Province => PROVINCE_BY_ID[s.profile.province] ?? PROVINCE_BY_ID.istanbul;
+
+/** Merkez ofisin adı, ör. "Kayseri ticaret ofisi". */
+export function officeName(s: GameState, tier = s.office.tier): string {
+  return `${startProvince(s).name} ${OFFICE_TIERS[tier - 1].name}`;
+}
 
 /** Ofis olan iller: başlangıç ili + açılan şehir ofisleri. */
 export const officeCities = (s: GameState) => [s.profile.province, ...s.cityOffices];
@@ -63,7 +69,39 @@ export function depotCapacity(s: GameState, city: string): number {
   const d = s.depots[city];
   if (!d || d.kind === 'ardiye' || !d.size) return 0;
   const base = DEPOT_SIZES[d.size].teu;
-  return Math.round(base * (d.upgrades.includes('raf') ? 1.4 : 1));
+  return Math.round(base * (d.upgrades.includes('raf') ? 1.4 : 1) * opsCapacityMul(d, s.clock));
+}
+
+/** Depo işletmesi açık mı (kiralık ya da kendi depo). */
+export const opsAllowed = (d?: Depot) => !!d && (d.kind === 'kira' || d.kind === 'mulk') && !!d.size;
+
+/** Yazılım kurulu, kurulumu bitmiş ve çalışıyor mu. */
+export function softwareWorking(d: Depot | undefined, clock: number): boolean {
+  const sw = d?.software;
+  if (!sw || !opsAllowed(d) || !VENDOR_BY_ID[sw.vendor]) return false;
+  return sw.readyAt <= clock && !sw.crashed && (sw.downUntil ?? 0) <= clock;
+}
+
+/** Operatör ve yazılımdan gelen kapasite çarpanı. */
+export function opsCapacityMul(d: Depot, clock: number): number {
+  if (!opsAllowed(d)) return 1;
+  const ops = Math.min(DEPOT_ROLES.operator.max, d.staff?.operator ?? 0);
+  const sw = softwareWorking(d, clock) ? VENDOR_BY_ID[d.software!.vendor].capacity : 0;
+  return 1 + 0.1 * ops + sw;
+}
+
+/** Depo personelinin aylık maaş toplamı (bugünün TL'si). */
+export function depotStaffCost(s: GameState, d: Depot): number {
+  if (!opsAllowed(d)) return 0;
+  const base = ROLE_IDS.reduce((a, r) => a + (d.staff?.[r] ?? 0) * DEPOT_ROLES[r].salary, 0);
+  return base ? px(s, base * salaryMul(s)) : 0;
+}
+
+/** Deponun kendi kira ya da bakım gideri. */
+export function depotBaseCost(s: GameState, d: Depot): number {
+  if (d.kind === 'kira') return d.rent ?? 0;
+  if (d.kind === 'mulk' && d.size) return px(s, DEPOT_SIZES[d.size].upkeep * (d.upgrades.includes('gunes') ? 0.4 : 1));
+  return 0;
 }
 
 export function depotUsed(s: GameState, city: string): number {
@@ -101,6 +139,14 @@ export function monthlyCosts(s: GameState): { label: string; amount: number }[] 
       const free = Math.max(0, depotCapacity(s, city) - depotUsed(s, city));
       if (free > 0) rows.push({ label: `${name} boş alan kirası`, amount: -px(s, free * 2_500) });
     }
+    if (opsAllowed(d)) {
+      const staffCost = depotStaffCost(s, d);
+      const n = ROLE_IDS.reduce((a, r) => a + (d.staff?.[r] ?? 0), 0);
+      if (staffCost) rows.push({ label: `${name} depo personeli (${n} kişi)`, amount: staffCost });
+      const v = d.software ? VENDOR_BY_ID[d.software.vendor] : undefined;
+      if (v?.monthly) rows.push({ label: `${name} depo yazılımı · ${v.name}`, amount: px(s, v.monthly) });
+      if ((d.staff?.muhasebe ?? 0) > 0) rows.push({ label: `${name} muhasebe: yakalanan fatura hataları`, amount: -round100(depotBaseCost(s, d) * BILLING_SAVING) });
+    }
   }
   const fleet = s.fleet.reduce((a, v) => a + VEHICLE_BY_ID[v.modelId].upkeep, 0);
   if (fleet) rows.push({ label: 'Filo giderleri (şoför, mürettebat, sigorta)', amount: px(s, fleet * (s.fuel > 1.15 ? 1.1 : 1)) });
@@ -121,13 +167,35 @@ export function assetsValue(s: GameState): number {
   return v;
 }
 
+/** Net varlık: nakit + mevduat + döviz + alacak + mülk/araç/yaşam + depodaki mal − borç. */
+export function netWorth(s: GameState): number {
+  const fx = s.fxHold.usd * s.fx.usd + s.fxHold.eur * s.fx.eur;
+  const debt = s.bank.loans.reduce((a, l) => a + l.principal, 0);
+  const recv = s.receivables.reduce((a, r) => a + r.amount, 0);
+  let stock = 0;
+  for (const d of Object.values(s.depots)) for (const it of d.items) stock += (it.value * s.priceIndex) / it.pi;
+  return Math.round(s.cash + s.bank.deposit + fx + recv + assetsValue(s) + stock - debt);
+}
+
+/** Ulaşılan unvan basamağı (0 = Esnaf). Eşikler bugünün fiyatıyla. */
+export function rankIndex(s: GameState): number {
+  const w = netWorth(s);
+  let r = 0;
+  for (let i = 0; i < RANKS.length; i++) if (w >= px(s, RANKS[i].worth)) r = i;
+  return r;
+}
+
+/** Vadeye göre aylık faiz farkı: 12 ay taban; kısa vade ucuz, uzun vade pahalı. */
+export const termPremium = (months: number) => ((months - 12) / 12) * 0.003;
+
 /** Aylık kredi faizi (oyuncunun durumuna göre). */
-export function loanRate(s: GameState, kind: 'ticari' | 'ihracat'): number {
+
+export function loanRate(s: GameState, kind: 'ticari' | 'ihracat', months = 12): number {
   let annualDelta = startProvince(s).mods.loanRate ?? 0;
   if (hasDept(s, 'finans')) annualDelta -= 1;
   if (s.life.includes('pasar')) annualDelta -= 1;
   const scoreAdj = (1100 - s.bank.score) / 1100 / 100;
-  return Math.max(0.008, BANK[kind] + annualDelta / 1200 + scoreAdj);
+  return Math.max(0.008, BANK[kind] + annualDelta / 1200 + scoreAdj + termPremium(months));
 }
 
 export function creditLimit(s: GameState, kind: 'ticari' | 'ihracat'): number {

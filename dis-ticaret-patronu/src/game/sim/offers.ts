@@ -13,7 +13,7 @@ import { eventOn, onHoliday } from './world';
 /** Teklifler 30 gerçek dakika geçerli: oyuncuyu acele ettirmez (geri bildirim 2026-12). */
 export const OFFER_LIFETIME = 15 * DAY;
 const OFFER_REFRESH = 2 * DAY;
-const BASE_OFFERS = 7;
+const BASE_OFFERS = 9;
 
 const MARGIN: Record<Risk, [number, number]> = {
   dusuk: [0.08, 0.15],
@@ -38,7 +38,14 @@ function pctFor(s: GameState, kind: 'sellBonus' | 'buyDiscount', productId: stri
 }
 
 function makeOffer(s: GameState, routes: RouteDef[], tag?: Offer['tag']): Offer | undefined {
-  const r = pick(s, routes);
+  // Çeşitlilik: listede henüz olmayan rota ve ürünler öne çıkar.
+  const shown = new Set(s.offers.map((o) => o.routeId));
+  // Yön dengesi: ithalat ve ihracat aşağı yukarı yarı yarıya gelsin.
+  const wantImport = chance(s, 0.45);
+  const side = routes.filter((x) => !CITIES[x.from].domestic === wantImport);
+  const pool0 = side.length && !tag ? side : routes;
+  const fresh = pool0.filter((x) => !shown.has(x.id));
+  const r = pick(s, fresh.length && chance(s, 0.8) ? fresh : pool0);
   const country = routeCountry(r);
   if (onHoliday(s, country) && tag !== 'fuar') return undefined;
   if (eventOn(s, 'yaptirim', country) || eventOn(s, 'grev', foreignEnd(r))) return undefined;
@@ -47,11 +54,14 @@ function makeOffer(s: GameState, routes: RouteDef[], tag?: Offer['tag']): Offer 
   if (pool.length === 0) return undefined;
   const inSeason = pool.filter((p) => PRODUCTS[p].season?.includes(month));
   if (inSeason.length && chance(s, 0.5)) pool = inSeason;
+  const offered = new Set(s.offers.map((o) => o.productId));
+  const unseen = pool.filter((p) => !offered.has(p));
+  if (unseen.length) pool = unseen;
   const productId = pick(s, pool);
   const direction = CITIES[r.from].domestic ? 'ihracat' : 'ithalat';
   if (direction === 'ihracat' && eventOn(s, 'kota', productId)) return undefined;
   const prod = PRODUCTS[productId];
-  const volume = pick(s, level(s) >= 4 ? MODES[r.mode].volumes : MODES[r.mode].volumes.slice(0, 1));
+  const volume = pick(s, level(s) >= 2 ? MODES[r.mode].volumes : MODES[r.mode].volumes.slice(0, 1));
   const vf = VOLUMES[volume].factor;
   let cost = prod.basePrice * vf * rand(s, 0.9, 1.1) * s.priceIndex;
   if (prod.season?.includes(month)) cost *= 0.9;

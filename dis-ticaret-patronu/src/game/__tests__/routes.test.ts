@@ -27,11 +27,13 @@ describe('deniz rotaları', () => {
   for (const r of ROUTES.filter((x) => x.mode === 'gemi' || x.mode === 'roro')) {
     it(`${r.id} karadan geçmez`, () => {
       const start = CITIES[r.from].pos;
-      const end = r.path[r.path.length - 1];
-      // İç kentlerden (ör. Denizli) limana kadar olan ilk bacak kara yoludur.
+      const n = r.path.length;
+      // İç kentlerden (ör. Denizli) limana kadar olan bacak kara yoludur; başta ya da sonda olabilir.
       const first = near(start, r.path[1], 1.5) ? 1 : 2;
+      const last = near(CITIES[r.to].pos, r.path[n - 2], 1.5) ? n - 1 : n - 2;
+      const end = r.path[last];
       const bad: string[] = [];
-      for (let i = first; i < r.path.length; i++) {
+      for (let i = first; i <= last; i++) {
         const [a, b] = [r.path[i - 1], r.path[i]];
         for (let t = 0; t <= 1; t += 0.05) {
           const p: LonLat = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];

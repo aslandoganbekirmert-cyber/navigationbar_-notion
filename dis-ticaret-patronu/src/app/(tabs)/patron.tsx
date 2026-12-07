@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { LIFE, type LifeItem } from '@/game/data/life';
@@ -11,11 +11,15 @@ import type { GameState } from '@/game/types';
 import { useGame } from '@/store/game';
 import { Bar, Button, Card, Empty, ErrorLine, Pill, Row, Screen, SectionTitle, Stat, T, Tabs, Toggle, useAction } from '@/ui/kit';
 import { colors, font, radius, space } from '@/ui/theme';
+import { Fit, LifeArt } from '@/ui/art';
 
 type Section = 'kariyer' | 'lig' | 'yasam' | 'ayarlar';
 
 export default function PatronScreen() {
-  const [tab, setTab] = useState<Section>('kariyer');
+  const [tab, setTab] = useState<Section>(() => (useGame.getState().wantSettings ? 'ayarlar' : 'kariyer'));
+  useEffect(() => {
+    useGame.getState().setWantSettings(false);
+  }, []);
   return (
     <Screen title="Patron">
       <View style={s.tabs}>
@@ -234,6 +238,7 @@ function LifeCard({ it, g, act }: { it: LifeItem; g: GameState; act: ReturnType<
   const quest = it.reward ? QUESTS.find((q) => q.id === it.reward) : undefined;
   return (
     <Card style={[s.lifeCard, own && { borderColor: colors.gold }]}>
+      <Fit aspect={2.4} max={320}>{(w) => <LifeArt itemId={it.id} width={w} />}</Fit>
       <View style={s.between}>
         <T v="title" style={{ flex: 1 }}>
           {it.name}
@@ -265,7 +270,8 @@ const HELP = [
   'Hız düğmeleri sağ altta: II (dur), 1×, 2×, 4×.',
   'Piyasadaki teklifler 15 oyun günü geçerli.',
   'Gümrükte takılan mal için karar vermezsen 1 gün sonra kendiliğinden beklemeye alınır.',
-  'Uygulama kapalıyken en fazla 2 saatlik ilerleme sayılır.',
+  'Uygulama kapalıyken en fazla 1 saatlik ilerleme sayılır.',
+  'Mühür: görev, seviye, unvan, lig ve günlük girişle kazanılır; sevkiyat hızlandırma ve ek yuva için harcanır.',
   'Mal al, sevkiyat seç, teslim et: kâr ve deneyim kazan. Seviye ve itibar yeni yolları açar.',
 ];
 

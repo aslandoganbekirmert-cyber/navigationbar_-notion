@@ -30,24 +30,24 @@ export const modeColor: Record<Mode, string> = {
 export const riskLabel = { dusuk: 'Düşük risk', orta: 'Orta risk', yuksek: 'Yüksek risk' } as const;
 
 /**
- * Oyuna özgü yazı tipleri (assets/fonts, OFL Barlow türevi).
+ * Oyuna özgü yazı tipleri (assets/fonts): Patron Sans (Inter türevi), Patron Başlık (Saira Semi Condensed türevi), OFL.
  * Özel yazı tipinde fontWeight kullanma: kalınlık aileden gelir.
  */
 export const font = {
   body: 'PatronSans-Regular',
   semi: 'PatronSans-SemiBold',
   bold: 'PatronSans-Bold',
-  /** Şablon harfli başlık ve büyük rakamlar. */
-  display: 'PatronKonteyner-Bold',
-  displayX: 'PatronKonteyner-ExtraBold',
+  /** Sıkı, düz başlık ve büyük rakamlar. */
+  display: 'PatronBaslik-Bold',
+  displayX: 'PatronBaslik-ExtraBold',
 };
 
 export const FONT_FILES = {
   'PatronSans-Regular': require('../../assets/fonts/PatronSans-Regular.ttf'),
   'PatronSans-SemiBold': require('../../assets/fonts/PatronSans-SemiBold.ttf'),
   'PatronSans-Bold': require('../../assets/fonts/PatronSans-Bold.ttf'),
-  'PatronKonteyner-Bold': require('../../assets/fonts/PatronKonteyner-Bold.ttf'),
-  'PatronKonteyner-ExtraBold': require('../../assets/fonts/PatronKonteyner-ExtraBold.ttf'),
+  'PatronBaslik-Bold': require('../../assets/fonts/PatronBaslik-Bold.ttf'),
+  'PatronBaslik-ExtraBold': require('../../assets/fonts/PatronBaslik-ExtraBold.ttf'),
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };

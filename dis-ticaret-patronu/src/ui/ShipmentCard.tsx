@@ -4,7 +4,8 @@ import { CITIES } from '@/game/data/cities';
 import { MODES } from '@/game/data/modes';
 import { PRODUCTS } from '@/game/data/products';
 import { ROUTE_BY_ID } from '@/game/data/routes';
-import { remainingHours, resolveCustoms } from '@/game/engine';
+import { remainingHours, resolveCustoms, rushPrice, rushShipment } from '@/game/engine';
+import { PayChoice } from '@/ui/muhur/Muhur';
 import { duration, signedTl, tl } from '@/game/format';
 import type { Shipment } from '@/game/types';
 import { useGame } from '@/store/game';
@@ -27,6 +28,8 @@ export function ShipmentCard({ shipment: sh, dense }: { shipment: Shipment; dens
   const { act, error } = useAction();
   const route = ROUTE_BY_ID[sh.routeId];
   const c = sh.customs;
+  const game = useGame((s) => s.game);
+  const rush = rushPrice(game, sh.id);
   const late = sh.deadline !== undefined && sh.arriveAt > sh.deadline;
   return (
     <Card style={dense ? { padding: space.s, gap: 4 } : undefined}>
@@ -64,9 +67,17 @@ export function ShipmentCard({ shipment: sh, dense }: { shipment: Shipment; dens
             <Button size="s" kind="secondary" label="Bekle" onPress={() => act((g) => resolveCustoms(g, sh.id, 'bekle'))} style={{ flex: 1 }} />
             <Button size="s" label={`Müşavir ${tl(c.fee)}`} onPress={() => act((g) => resolveCustoms(g, sh.id, 'ode'))} style={{ flex: 1 }} />
           </View>
-          <ErrorLine error={error} />
         </View>
       )}
+      {rush && clock < sh.arriveAt ? (
+        <View style={{ gap: 4, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.line }}>
+          <T v="kicker" color={colors.gold}>
+            EKSPRES · HEMEN VARSIN
+          </T>
+          <PayChoice price={rush} onPay={(w) => act((g) => rushShipment(g, sh.id, w))} />
+        </View>
+      ) : null}
+      <ErrorLine error={error} />
     </Card>
   );
 }

@@ -7,3 +7,5 @@ export * from './sim/quests';
 export * from './sim/time';
 export * from './sim/actions';
 export * from './sim/nego';
+export * from './sim/premium';
+export * from './sim/depotOps';

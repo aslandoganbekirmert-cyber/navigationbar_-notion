@@ -28,5 +28,44 @@ export const PRODUCTS: Record<string, Product> = Object.fromEntries(
     p('havlu', 'Havlu ve ev tekstili', 190_000, 'tekstil'),
     p('hali', 'El halısı', 160_000, 'tekstil'),
     p('mobilya', 'Mobilya', 340_000, 'mobilya'),
+    // Sanayi ve metal
+    p('celikSac', 'Çelik sac', 240_000, 'sanayi'),
+    p('hurda', 'Hurda demir', 95_000, 'sanayi'),
+    p('bakir', 'Bakır katot', 640_000, 'sanayi'),
+    p('granul', 'Plastik granül', 150_000, 'sanayi'),
+    p('otomobil', 'Binek otomobil', 620_000, 'sanayi'),
+    p('evParca', 'Elektrikli araç parçası', 390_000, 'sanayi'),
+    p('traktor', 'Traktör ve tarım makinesi', 430_000, 'sanayi'),
+    p('ilac', 'İlaç', 950_000, 'sanayi'),
+    p('hijyenKagit', 'Hijyen kağıdı', 90_000, 'sanayi'),
+    // Elektronik
+    p('gunesPaneli', 'Güneş paneli', 240_000, 'elektronik'),
+    p('batarya', 'Lityum batarya', 420_000, 'elektronik'),
+    p('tibbiCihaz', 'Tıbbi cihaz', 720_000, 'elektronik'),
+    // İnşaat
+    p('insaatDemiri', 'İnşaat demiri', 190_000, 'insaat'),
+    p('duzCam', 'Düz cam', 170_000, 'insaat'),
+    p('kereste', 'Kereste', 115_000, 'insaat'),
+    // Tarım
+    p('cay', 'Kuru çay', 400_000, 'tarim', { season: [5, 6, 7, 8, 9] }),
+    p('pamuk', 'Ham pamuk', 230_000, 'tarim', { season: [9, 10, 11] }),
+    p('bugday', 'Buğday', 90_000, 'tarim', { season: [6, 7, 8] }),
+    p('soya', 'Soya fasulyesi', 125_000, 'tarim', { season: [3, 4, 5] }),
+    p('kahve', 'Çiğ kahve çekirdeği', 380_000, 'tarim', { season: [5, 6, 7, 8] }),
+    p('domates', 'Sera domatesi', 120_000, 'tarim', { shelfDays: 10, season: [12, 1, 2, 3, 4] }),
+    p('kiraz', 'Taze kiraz', 350_000, 'tarim', { shelfDays: 7, season: [6, 7] }),
+    // Gıda
+    p('makarna', 'Makarna', 150_000, 'gida'),
+    p('un', 'Buğday unu', 110_000, 'gida'),
+    p('lokum', 'Lokum ve şekerleme', 280_000, 'gida'),
+    p('cikolata', 'Çikolata ve bisküvi', 260_000, 'gida'),
+    p('tavuk', 'Dondurulmuş tavuk eti', 230_000, 'gida', { shelfDays: 30 }),
+    p('balik', 'Taze levrek ve çipura', 450_000, 'gida', { shelfDays: 8 }),
+    // Tekstil
+    p('pamukIplik', 'Pamuk ipliği', 210_000, 'tekstil'),
+    p('kumas', 'Dokuma kumaş', 200_000, 'tekstil'),
+    p('ayakkabi', 'Deri ayakkabı', 330_000, 'tekstil'),
+    // Ev eşyası
+    p('porselen', 'Porselen sofra takımı', 240_000, 'mobilya'),
   ].map((x) => [x.id, x]),
 );

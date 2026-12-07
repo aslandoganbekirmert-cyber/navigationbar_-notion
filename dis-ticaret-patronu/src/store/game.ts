@@ -2,13 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
-import { advance, createInitialState, negoStep, startNego, type ActionError, type ActionResult, type Nego, type NegoMove, type NegoTarget } from '@/game/engine';
+import { advance, claimDaily, createInitialState, negoStep, startNego, type ActionError, type ActionResult, type Nego, type NegoMove, type NegoTarget } from '@/game/engine';
 import type { GameState, LogEntry } from '@/game/types';
 
 /** Bu süreden uzun bir boşluk "uygulama kapalıydı" sayılır ve rapor gösterilir. */
 const OFFLINE_THRESHOLD = 60_000;
-/** Çevrimdışı ilerleme en fazla 2 saat (60 oyun günü) sayılır: dönen oyuncu batmış bulmasın. */
-export const OFFLINE_CAP = 2 * 60 * 60_000;
+/** Çevrimdışı ilerleme en fazla 1 saat (60 oyun günü) sayılır: dönen oyuncu batmış bulmasın. */
+export const OFFLINE_CAP = 60 * 60_000;
 export const SPEEDS = [0, 1, 2, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
 
@@ -20,6 +20,13 @@ interface GameStore {
   nego: Nego | null;
   offlineReport: { minutes: number; events: LogEntry[] } | null;
   settings: { sound: boolean; haptics: boolean };
+  /** Bu oturumda açılış ekranı geçildi mi (kaydedilmez). */
+  entered: boolean;
+  /** Açılış ekranını geçer; firma varsa günlük ödülü verir. */
+  enter: (dateKey: string) => void;
+  /** Patron › Ayarlar'a doğrudan gitmek için. */
+  wantSettings: boolean;
+  setWantSettings: (on: boolean) => void;
   tick: (now: number) => void;
   /** Motor eylemini çalıştırır; hata varsa durumu değiştirmez. */
   run: (action: (g: GameState) => ActionResult) => ActionError | undefined;
@@ -60,10 +67,13 @@ interface Persisted {
   settings: GameStore['settings'];
 }
 
-/** Eski kayıtları yeni sürüme taşır. v1 ekonomisi tamamen değişti: yeni oyun başlar. */
+/**
+ * Eski kayıtları yeni sürüme taşır. v1 ekonomisi tamamen değişti; v3'te oyun günü 2 dakikadan
+ * 1 dakikaya indi (kayıttaki tüm zamanlar bu birime bağlı): v3 öncesi kayıtta yeni oyun başlar.
+ */
 export function migrateSave(persisted: unknown, version: number): Persisted {
   const p = (persisted ?? {}) as Partial<Persisted>;
-  if (version < 2 || p.game?.version !== 2) {
+  if (version < 3 || p.game?.version !== 3) {
     return { game: fresh(), lastReal: Date.now(), speed: 1, settings: { sound: true, haptics: true } };
   }
   return { game: p.game, lastReal: p.lastReal ?? Date.now(), speed: p.speed ?? 1, settings: p.settings ?? { sound: true, haptics: true } };
@@ -78,6 +88,13 @@ export const useGame = create<GameStore>()(
       nego: null,
       offlineReport: null,
       settings: { sound: true, haptics: true },
+      entered: false,
+      wantSettings: false,
+      enter: (dateKey) => {
+        const r = claimDaily(get().game, dateKey);
+        set({ entered: true, lastReal: Date.now(), ...(r.error ? {} : { game: r.state }) });
+      },
+      setWantSettings: (on) => set({ wantSettings: on }),
 
       tick: (now) => {
         const { game, lastReal, speed, nego } = get();
@@ -126,7 +143,7 @@ export const useGame = create<GameStore>()(
     }),
     {
       name: 'dtp-kayit',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => throttledStorage),
       partialize: (s): Persisted => ({ game: s.game, lastReal: s.lastReal, speed: s.speed, settings: s.settings }),
       migrate: (p, v) => migrateSave(p, v) as unknown as GameStore,
@@ -145,4 +162,5 @@ export const errorText: Record<ActionError, string> = {
   lisans: 'Lisansın askıda.',
   mesgul: 'Araç şu an yolda.',
   var: 'Bu zaten var.',
+  muhur: 'Mühür yetmiyor. Görev, seviye ve günlük girişle kazanabilirsin.',
 };

@@ -7,6 +7,8 @@ import { colors } from '@/ui/theme';
 
 export default function TabsLayout() {
   const started = useGame((s) => s.game.profile.started);
+  const entered = useGame((s) => s.entered);
+  if (!entered) return <Redirect href="/acilis" />;
   if (!started) return <Redirect href="/baslangic" />;
   return (
     <Tabs tabBar={(props) => <Console {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>

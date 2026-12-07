@@ -1,12 +1,15 @@
 import { View } from 'react-native';
 
+import { CITIES } from '@/game/data/cities';
 import { COUNTRIES } from '@/game/data/countries';
+import { VENDOR_BY_ID } from '@/game/data/depotOps';
 import { PRODUCTS } from '@/game/data/products';
 import { DAY, decide } from '@/game/engine';
 import { tl } from '@/game/format';
 import type { Decision, GameState } from '@/game/types';
 import { useGame } from '@/store/game';
 
+import { SoftwareFix } from './depo/SoftwareFix';
 import { Button, ErrorLine, T, useAction } from './kit';
 import { colors, space } from './theme';
 
@@ -72,6 +75,16 @@ function describe(d: Decision, g: GameState): { title: string; text: string; cho
           { id: 'red', label: 'Geç', kind: 'secondary' },
         ],
       };
+    case 'yazilim': {
+      const sw = d.city ? g.depots[d.city]?.software : undefined;
+      const v = sw ? VENDOR_BY_ID[sw.vendor] : undefined;
+      return {
+        title: 'Depo yazılımı çöktü',
+        text: `${CITIES[d.city ?? '']?.name ?? 'Bir'} deposunda ${v?.name ?? 'yazılım'} çöktü. Düzelene kadar o depodaki malla pazarlık yapamazsın, yazılımın faydası durur.`,
+        // Seçenekler SoftwareFix'te (Mühür ya da nakit).
+        choices: [],
+      };
+    }
   }
 }
 
@@ -88,11 +101,15 @@ export function DecisionCard({ d }: { d: Decision }) {
       <T v="small" color={colors.ink}>
         {info.text}
       </T>
-      <View style={{ gap: 4 }}>
-        {info.choices.map((c) => (
-          <Button key={c.id} size="s" kind={c.kind} label={c.label} onPress={() => act((x) => decide(x, d.id, c.id))} />
-        ))}
-      </View>
+      {d.kind === 'yazilim' && d.city ? (
+        <SoftwareFix g={g} city={d.city} />
+      ) : (
+        <View style={{ gap: 4 }}>
+          {info.choices.map((c) => (
+            <Button key={c.id} size="s" kind={c.kind} label={c.label} onPress={() => act((x) => decide(x, d.id, c.id))} />
+          ))}
+        </View>
+      )}
       <T v="tiny">Karar vermezsen {left} gün sonra varsayılan seçilir.</T>
       <ErrorLine error={error} />
     </View>

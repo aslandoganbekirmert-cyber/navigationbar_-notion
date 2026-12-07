@@ -1,12 +1,14 @@
-Patron Sans (PatronSans-Regular, PatronSans-SemiBold, PatronSans-Bold) and
-Patron Konteyner (PatronKonteyner-Bold, PatronKonteyner-ExtraBold) are Modified
-Versions of the Barlow and Barlow Condensed fonts, released under the SIL Open
-Font License, Version 1.1 (reproduced below).
-Modified by Dış Ticaret Patronu, 2026: renamed families, tabular figures as
-default digits, redrawn Turkish lira sign (U+20BA), and stencil cuts in
-Patron Konteyner.
+Patron Sans (PatronSans-Regular, PatronSans-SemiBold, PatronSans-Bold) is a
+Modified Version of Inter; Patron Baslik (PatronBaslik-Bold, PatronBaslik-ExtraBold)
+is a Modified Version of Saira Semi Condensed. Both are released under the SIL
+Open Font License, Version 1.1 (reproduced below).
+Modified by Dis Ticaret Patronu, 2026: renamed families, tabular figures as
+default digits (Patron Sans), added Turkish lira sign (U+20BA) to Patron Baslik.
 
-Original fonts: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Original fonts:
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved
+font name "Saira".
 
 ------------------------------------------------------------------------------
 

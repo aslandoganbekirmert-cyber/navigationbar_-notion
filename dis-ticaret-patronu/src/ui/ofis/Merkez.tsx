@@ -1,13 +1,14 @@
 import { View } from 'react-native';
 
 import { DECOR, OFFICE_TIERS } from '@/game/data/company';
-import { buyDecor, level, monthlyCosts, px, reputation, slots, upgradeOffice } from '@/game/engine';
+import { buyDecor, level, monthlyCosts, officeName, px, reputation, slots, upgradeOffice } from '@/game/engine';
 import { signedTl, tl } from '@/game/format';
 import { useGame } from '@/store/game';
 import { Button, Card, ErrorLine, Pill, Row, SectionTitle, T, useAction } from '@/ui/kit';
 import { colors, space } from '@/ui/theme';
 
 import { Col, Columns, Note, Req } from './layout';
+import { Fit, OfficeArt } from '@/ui/art';
 
 export function Merkez() {
   const g = useGame((s) => s.game);
@@ -29,7 +30,8 @@ export function Merkez() {
       <Col>
         <Card>
           <T v="kicker">ŞU ANKİ OFİS · KADEME {tier.tier}</T>
-          <T v="title">{tier.name}</T>
+          <Fit aspect={2.2} max={420}>{(w) => <OfficeArt tier={g.office.tier} width={w} decor={g.office.decor} />}</Fit>
+          <T v="title">{officeName(g)}</T>
           <T v="small">{tier.desc}</T>
           <Row dense label="Ofisin verdiği sefer yuvası" value={String(tier.slots)} />
           <Row dense label="Toplam sefer yuvası" value={String(slots(g))} />
@@ -38,7 +40,8 @@ export function Merkez() {
         {next ? (
           <Card>
             <T v="kicker">SONRAKİ KADEME</T>
-            <T v="title">{next.name}</T>
+            <Fit aspect={2.2} max={300}>{(w) => <OfficeArt tier={next.tier} width={w} />}</Fit>
+            <T v="title">{officeName(g, next.tier)}</T>
             <T v="small">{next.desc}</T>
             <Req label="Seviye" have={String(lv)} need={String(next.level)} ok={okLv} />
             <Req label="İtibar" have={String(rep)} need={String(next.rep)} ok={okRep} />
@@ -58,7 +61,6 @@ export function Merkez() {
 
       <Col>
         <SectionTitle>Dekor</SectionTitle>
-        {g.office.tier < 3 ? <Note>Dekor, 3. kademe ofiste (Levent’te yönetim katı) açılır.</Note> : null}
         {DECOR.map((d) => {
           const owned = g.office.decor.includes(d.id);
           const cost = px(g, d.cost);
@@ -75,7 +77,7 @@ export function Merkez() {
               {owned ? (
                 <Pill label="Ofiste" color={colors.profit} />
               ) : (
-                <Button size="s" label="Al" disabled={g.office.tier < 3 || g.cash < cost} onPress={() => act((s) => buyDecor(s, d.id))} hint={`${d.name} satın al, ${tl(cost)}`} />
+                <Button size="s" label="Al" disabled={g.cash < cost} onPress={() => act((s) => buyDecor(s, d.id))} hint={`${d.name} satın al, ${tl(cost)}`} />
               )}
             </Card>
           );

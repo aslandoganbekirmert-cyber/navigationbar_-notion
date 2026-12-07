@@ -8,6 +8,7 @@ import type { GameState, Vehicle } from '@/game/types';
 import { ModeIcon } from '@/ui/icons';
 import { Bar, Button, Empty, ErrorLine, Pill, T, useAction } from '@/ui/kit';
 import { colors, modeColor, radius, space } from '@/ui/theme';
+import { Fit, VehicleArt } from '@/ui/art';
 
 const MIN_CONDITION = 15;
 const num = (n: number) => String(n).replace('.', ',');
@@ -40,6 +41,7 @@ export function Vehicles({ g }: { g: GameState }) {
             const cost = maintenanceCost(g, v.id);
             return (
               <View key={v.id} style={s.item}>
+                <Fit aspect={2.4} max={260}>{(w) => <VehicleArt modelId={v.modelId} width={w} color={g.profile.color} />}</Fit>
                 <View style={s.head}>
                   <ModeIcon mode={m.mode} color={modeColor[m.mode]} />
                   <T v="title" lines={1} style={{ flex: 1 }}>
@@ -96,6 +98,7 @@ function Market({ g, m, lv, onBuy }: { g: GameState; m: VehicleModel; lv: number
   const owned = g.fleet.filter((v) => v.modelId === m.id).length;
   return (
     <View style={[s.item, (locked || m.reward) && { opacity: 0.85 }]}>
+      <Fit aspect={2.4} max={300}>{(w) => <VehicleArt modelId={m.id} width={w} />}</Fit>
       <View style={s.head}>
         <ModeIcon mode={m.mode} color={modeColor[m.mode]} />
         <T v="title" lines={1} style={{ flex: 1 }}>

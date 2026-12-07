@@ -1,8 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { DAY, dateText, level, reputation, slots } from '@/game/engine';
 import { tl } from '@/game/format';
 import { useGame } from '@/store/game';
+import { todayKey } from '@/store/today';
+import { MuhurAmount } from '@/ui/muhur/Muhur';
 
 import { mono } from './Monitor';
 import { colors, font, space } from './theme';
@@ -37,6 +40,7 @@ export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
   const speed = useGame((s) => s.speed);
   const customsOk = !g.shipments.some((s) => s.customs?.status === 'aktif');
   const n = slots(g);
+  const wide = useWindowDimensions().width >= 900;
   return (
     <View style={styles.bar}>
       <View style={{ maxWidth: 170 }}>
@@ -51,7 +55,7 @@ export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
       <View>
         <Text style={styles.date}>{dateText(g.clock)}</Text>
         <View style={styles.clocks}>
-          {ZONES.map(([name, off]) => (
+          {ZONES.slice(0, wide ? ZONES.length : 2).map(([name, off]) => (
             <Text key={name} style={[styles.clock, mono]}>
               <Text style={styles.zone}>{name} </Text>
               {hhmm(g.clock, off)}
@@ -73,7 +77,16 @@ export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
           $ {g.fx.usd.toFixed(2)} · € {g.fx.eur.toFixed(2)}
         </Text>
       </View>
-      <View style={{ marginLeft: 'auto', alignItems: 'flex-end' }}>
+      <Pressable
+        onPress={() => router.push('/muhur')}
+        hitSlop={6}
+        style={styles.muhur}
+        accessibilityRole="button"
+        accessibilityLabel={`${g.muhur} Mühür. Mühür ekranını aç.`}>
+        <MuhurAmount n={g.muhur} size={16} />
+        {g.daily.key !== todayKey() ? <View style={styles.badge} /> : null}
+      </Pressable>
+      <View style={{ alignItems: 'flex-end' }}>
         <Text style={[styles.cash, mono, g.cash < 0 && { color: colors.warn }]} accessibilityLabel={`Nakit ${tl(g.cash)}`}>
           {tl(g.cash)}
         </Text>
@@ -97,5 +110,7 @@ const styles = StyleSheet.create({
   lightText: { fontSize: 9, letterSpacing: 1, color: colors.mute, fontFamily: font.bold },
   small: { fontSize: 10, color: colors.mute, fontFamily: font.body },
   strong: { color: colors.ink, fontFamily: font.bold },
+  muhur: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 30, borderRadius: 15, borderWidth: 1, borderColor: colors.edge, backgroundColor: colors.card },
+  badge: { position: 'absolute', top: -2, right: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.warn },
   cash: { fontSize: 19, fontFamily: font.displayX, color: colors.ink },
 });

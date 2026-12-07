@@ -4,6 +4,7 @@ import { VOLUMES } from '@/game/data/modes';
 import { PROVINCE_BY_ID } from '@/game/data/provinces';
 import { DAY, MONTH_DAYS, depotCapacity, px } from '@/game/engine';
 import type { DepotKind, DepotSize, GameState } from '@/game/types';
+import { colors } from '@/ui/theme';
 
 export const KIND_LABEL: Record<DepotKind, string> = { ardiye: 'Liman ardiyesi', kira: 'Kiralık depo', mulk: 'Kendi deposun' };
 
@@ -48,3 +49,14 @@ export const isPriceyCity = (city: string) => (PROVINCE_BY_ID[city]?.mods.rent ?
 export const earlyExit = (g: GameState, leaseUntil?: number) => (leaseUntil ?? 0) > g.clock + MONTH_DAYS * DAY;
 
 export const pct = (x: number) => `%${Math.round(x * 100)}`;
+
+export const SW_STATUS: Record<'yok' | 'kurulum' | 'calisiyor' | 'coktu' | 'onarimda', { label: string; color: string }> = {
+  yok: { label: 'yok', color: colors.mute },
+  kurulum: { label: 'kuruluyor', color: colors.cyan },
+  calisiyor: { label: 'çalışıyor', color: colors.profit },
+  coktu: { label: 'çöktü', color: colors.warn },
+  onarimda: { label: 'onarımda', color: colors.warn },
+};
+
+/** Aylık çökme olasılığını sade dile çevirir. */
+export const reliabilityText = (p: number) => (p >= 0.1 ? 'Sık çöker' : p >= 0.06 ? 'Ara sıra çöker' : p >= 0.03 ? 'Nadiren çöker' : 'Çok sağlam');

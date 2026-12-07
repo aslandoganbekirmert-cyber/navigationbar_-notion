@@ -2,14 +2,14 @@ import { nextRandom } from '../rng';
 import type { GameState, LogEntry, News } from '../types';
 
 export const MINUTE = 60_000;
-/** Bir oyun günü, 1× hızda gerçek 2 dakika. */
-export const DAY = 2 * MINUTE;
+/** Bir oyun günü, 1× hızda gerçek 1 dakika. */
+export const DAY = MINUTE;
 export const MONTH_DAYS = 30;
 export const YEAR_DAYS = 360;
 const LOG_LIMIT = 40;
 const NEWS_LIMIT = 30;
 
-export type ActionError = 'nakit' | 'yuva' | 'yok' | 'seviye' | 'itibar' | 'kapasite' | 'limit' | 'lisans' | 'mesgul' | 'var';
+export type ActionError = 'nakit' | 'yuva' | 'yok' | 'seviye' | 'itibar' | 'kapasite' | 'limit' | 'lisans' | 'mesgul' | 'var' | 'muhur';
 
 export interface ActionResult {
   state: GameState;

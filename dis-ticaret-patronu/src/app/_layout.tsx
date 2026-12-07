@@ -34,6 +34,9 @@ export default function RootLayout() {
         <Stack.Screen name="siparis/[id]" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         <Stack.Screen name="pazarlik" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="gizlilik" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="acilis" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="haberler" options={{ presentation: 'transparentModal', animation: 'fade' }} />
+        <Stack.Screen name="muhur" options={{ presentation: 'transparentModal', animation: 'fade' }} />
       </Stack>
       <OfflineReport />
     </>

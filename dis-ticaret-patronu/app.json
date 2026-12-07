@@ -42,8 +42,8 @@
             "./assets/fonts/PatronSans-Regular.ttf",
             "./assets/fonts/PatronSans-SemiBold.ttf",
             "./assets/fonts/PatronSans-Bold.ttf",
-            "./assets/fonts/PatronKonteyner-Bold.ttf",
-            "./assets/fonts/PatronKonteyner-ExtraBold.ttf"
+            "./assets/fonts/PatronBaslik-Bold.ttf",
+            "./assets/fonts/PatronBaslik-ExtraBold.ttf"
           ]
         }
       ],

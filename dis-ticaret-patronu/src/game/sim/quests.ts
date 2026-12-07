@@ -40,6 +40,7 @@ export function checkQuests(s: GameState): string[] {
     if (s.quests.includes(q.id) || !q.done(s)) continue;
     s.quests.push(q.id);
     q.give(s);
+    s.muhur += 3;
     done.push(q.title);
   }
   return done;

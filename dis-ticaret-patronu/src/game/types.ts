@@ -149,6 +149,22 @@ export interface Depot {
   /** Kiralık depo: sözleşme bitişi ve aylık kira. */
   leaseUntil?: number;
   rent?: number;
+  /** Depo işletmesi (yalnız kira/mülk): rol → kişi sayısı. */
+  staff?: Partial<Record<'sef' | 'operator' | 'guvenlik' | 'muhasebe', number>>;
+  /** Depo yönetim yazılımı. */
+  software?: DepotSoftware;
+  /** Mal kabul bonusunun en son işlendiği an (aynı parti iki kez artmasın). */
+  intakeAt?: number;
+}
+
+export interface DepotSoftware {
+  vendor: string;
+  /** Kurulum bitişi; öncesinde yazılım çalışmaz. */
+  readyAt: number;
+  /** Çöktü ve henüz karar verilmedi. */
+  crashed?: boolean;
+  /** Destek bu saatte düzeltecek. */
+  downUntil?: number;
 }
 
 export interface Vehicle {
@@ -199,7 +215,7 @@ export interface News {
   tone: 'iyi' | 'kotu' | 'notr';
 }
 
-export type DecisionKind = 'kacak' | 'vergi' | 'zam' | 'kalite' | 'kaza' | 'distributor';
+export type DecisionKind = 'kacak' | 'vergi' | 'zam' | 'kalite' | 'kaza' | 'distributor' | 'yazilim';
 
 export interface Decision {
   id: string;
@@ -210,6 +226,8 @@ export interface Decision {
   amount?: number;
   shipmentId?: string;
   country?: string;
+  /** Depo kararları (ör. yazılım çökmesi) için şehir. */
+  city?: string;
 }
 
 export interface Holding {
@@ -235,7 +253,7 @@ export interface Rival {
 }
 
 export interface GameState {
-  version: 2;
+  version: 3;
   clock: number;
   profile: { firm: string; color: string; province: string; started: boolean };
   cash: number;
@@ -290,6 +308,17 @@ export interface GameState {
     importTotal: number;
     negotiations: number;
   };
+
+  /** Özel para: görev, seviye, unvan, lig ve günlük girişle kazanılır. */
+  muhur: number;
+  /** Ödülü verilmiş en yüksek seviye. */
+  rewardedLevel: number;
+  /** Ulaşılan en yüksek unvan basamağı (RANKS sırası). */
+  rank: number;
+  /** Mühür ya da nakitle açılan ek sefer yuvası. */
+  extraSlots: number;
+  /** Günlük giriş ödülü: son alınan gün (YYYY-AA-GG) ve seri. */
+  daily: { key: string; streak: number };
 
   /** Bir sonraki günlük/aylık işlemler. */
   nextDayAt: number;

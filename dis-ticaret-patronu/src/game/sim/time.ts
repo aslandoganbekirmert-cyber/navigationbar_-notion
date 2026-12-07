@@ -10,8 +10,10 @@ import { ROUTE_BY_ID } from '../data/routes';
 import { signedTl, tl } from '../format';
 import type { EventKind, GameState, LogEntry, Shipment } from '../types';
 import { DAY, MONTH_DAYS, MONTH_NAMES, YEAR_DAYS, chance, clamp, clone, dayOf, id, log, news, pick, px, rand, round100, yearDay } from './core';
+import { resolveCrash, stepDepotOps, theftRisk } from './depotOps';
 import { refreshOffers } from './offers';
 import { checkQuests } from './quests';
+import { progressRewards } from './premium';
 import { depotCapacity, domesticEnd, hasDept, level, monthlyCosts, routeCountry } from './select';
 import { EVENT_DELAY, routeHit } from './world';
 
@@ -101,7 +103,7 @@ function arrive(s: GameState, sh: Shipment, events: LogEntry[]): void {
       log(s, `${prod.name} ${CITIES[r.to].name} alıcısına teslim edildi. Kâr ${signedTl(profit)}${onTime && sh.bonus ? ' (kontrat primi dahil)' : ''}`, events);
     }
     s.stats.profit += profit;
-    s.xp += 10 + Math.max(0, profit) / 20_000;
+    s.xp += 10 + Math.max(0, profit) / 10_000;
     if (onTime) s.rep = Math.min(100, s.rep + 0.3);
   } else {
     const city = r.to;
@@ -268,8 +270,7 @@ function stepDepots(s: GameState, events: LogEntry[]): void {
     }
     d.items = keep;
     if (fee > 0) s.cash -= round100(fee);
-    const theft = d.upgrades.includes('guvenlik') ? 0.0008 : 0.004;
-    if (d.items.length && chance(s, theft * (d.upgrades.includes('forklift') ? 0.5 : 1))) {
+    if (d.items.length && chance(s, theftRisk(d, s.clock))) {
       const lost = pick(s, d.items);
       d.items = d.items.filter((x) => x !== lost);
       log(s, `${CITIES[city]?.name} deposunda kayıp: ${PRODUCTS[lost.productId].name} partisi bulunamadı`, events);
@@ -335,7 +336,7 @@ function stepDecisions(s: GameState, events: LogEntry[]): void {
   }
 }
 
-export const defaultChoice: Record<string, string> = { kacak: 'red', vergi: 'bekle', zam: 'ver', kalite: 'denetim', kaza: 'bekle', distributor: 'kabul' };
+export const defaultChoice: Record<string, string> = { kacak: 'red', vergi: 'bekle', zam: 'ver', kalite: 'denetim', kaza: 'bekle', distributor: 'kabul', yazilim: 'bekle' };
 
 export function applyDecision(s: GameState, decisionId: string, choice: string, events?: LogEntry[]): boolean {
   const d = s.decisions.find((x) => x.id === decisionId);
@@ -405,6 +406,9 @@ export function applyDecision(s: GameState, decisionId: string, choice: string, 
       }
       break;
     }
+    case 'yazilim':
+      if (d.city) resolveCrash(s, d.city, choice, d, events);
+      break;
   }
   s.decisions = s.decisions.filter((x) => x.id !== decisionId);
   return true;
@@ -453,6 +457,7 @@ function monthEnd(s: GameState, events: LogEntry[]): void {
     log(s, `Ay sonu lig sıralaman: ${rank}. sıra`, events);
     if (rank <= 3) {
       s.rep = Math.min(100, s.rep + (4 - rank));
+      s.muhur += [0, 8, 5, 3][rank];
       const m = Math.floor(dayOf(s.clock) / MONTH_DAYS);
       s.awards.push(`${MONTH_NAMES[(m - 1 + 12) % 12]} · ${Math.ceil(m / 12)}. yıl: ligde ${rank}.`);
     }
@@ -503,6 +508,7 @@ function daily(s: GameState, events: LogEntry[]): void {
   stepMarkets(s);
   stepEvents(s, events);
   stepDepots(s, events);
+  stepDepotOps(s, events);
   stepMoney(s, events);
   stepDecisions(s, events);
   stepRivals(s);
@@ -516,6 +522,7 @@ function daily(s: GameState, events: LogEntry[]): void {
     log(s, `Görev tamamlandı: ${t}`, events);
     news(s, `Görev tamamlandı: ${t}`, 'iyi');
   }
+  progressRewards(s, events);
 }
 
 /**

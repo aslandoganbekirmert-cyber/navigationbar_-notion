@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ARDIYE, DEPOT_SIZES, DEPOT_UPGRADES, LEASE_MONTHS } from '@/game/data/depots';
-import { DAY, addDepotUpgrade, buyDepot, depotCapacity, depotUsed, endLease, px, rentDepot } from '@/game/engine';
+import { DAY, addDepotUpgrade, buyDepot, depotCapacity, depotUsed, endLease, px, rentDepot, theftRisk } from '@/game/engine';
 import { tl } from '@/game/format';
 import type { DepotSize, DepotUpgrade, GameState } from '@/game/types';
 import { Button, ErrorLine, Pill, Row, SectionTitle, Segmented, T, useAction } from '@/ui/kit';
 import { colors, radius, space } from '@/ui/theme';
 
 import { KIND_LABEL, ardiyeDaily, earlyExit, isPriceyCity, rentPrice } from './calc';
+import { DepotArt, Fit } from '@/ui/art';
+import { DepotSummary } from './DepotSummary';
 
 const SIZES = Object.keys(DEPOT_SIZES) as DepotSize[];
 const UPGRADES = Object.keys(DEPOT_UPGRADES) as DepotUpgrade[];
@@ -22,12 +24,14 @@ export function DepotManage({ g, city }: { g: GameState; city: string }) {
   const cap = depotCapacity(g, city);
   const used = depotUsed(g, city);
   const fee = ardiyeDaily(g, city).total;
-  const theft = (d.upgrades.includes('guvenlik') ? 0.08 : 0.4) * (d.upgrades.includes('forklift') ? 0.5 : 1);
+  const theft = theftRisk(d, g.clock) * 100;
 
   return (
     <ScrollView contentContainerStyle={s.list}>
+      <Fit aspect={2.4} max={260}>{(w) => <DepotArt kind={d.kind} size={d.size} width={w} />}</Fit>
       <T v="kicker">{KIND_LABEL[d.kind].toLocaleUpperCase('tr')}</T>
       <ErrorLine error={error} />
+      <DepotSummary g={g} city={city} />
 
       {d.kind === 'ardiye' ? (
         <View style={s.box}>
@@ -45,6 +49,7 @@ export function DepotManage({ g, city }: { g: GameState; city: string }) {
           <Row dense label="Sözleşme bitişi" value={`${Math.max(0, Math.ceil(((d.leaseUntil ?? 0) - g.clock) / DAY))} gün`} />
           <T v="tiny">Süre dolunca sözleşme kendiliğinden 6 ay uzar ve kira %20–40 artar.</T>
           {earlyExit(g, d.leaseUntil) ? <T v="tiny" color={colors.warn}>Erken çıkış cezası: 2 aylık kira ({tl((d.rent ?? 0) * 2)}).</T> : null}
+          <T v="tiny">Sözleşme biterse depo personeli ayrılır ve yazılım sözleşmesi de biter.</T>
           <Button size="s" kind="danger" label={earlyExit(g, d.leaseUntil) ? `Sözleşmeyi boz · ${tl((d.rent ?? 0) * 2)}` : 'Sözleşmeyi bitir'} hint="Mallar liman ardiyesine geçer" onPress={() => act((st) => endLease(st, city))} />
         </View>
       ) : null}
@@ -69,6 +74,7 @@ export function DepotManage({ g, city }: { g: GameState; city: string }) {
           <SectionTitle>Depo kirala</SectionTitle>
           <Segmented options={LEASE_MONTHS.map((m) => ({ value: m as number, label: monthLabel(m) }))} value={months} onChange={setMonths} />
           <T v="tiny">İlk ay peşin, sonra her ay sonu.{isPriceyCity(city) ? ' Bu ilde kiralar %30 pahalı.' : ''}</T>
+          <T v="tiny" color={colors.ink}>Kendi depon olunca: mal limanda ardiye ödemez, personel alıp yazılım kurarak depoyu işletirsin.</T>
           {SIZES.map((sz) => {
             const rent = rentPrice(g, city, sz, months);
             return (

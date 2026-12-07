@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useGame } from '@/store/game';
 
-import { colors, radius, space } from './theme';
+import { colors, font, radius, space } from './theme';
 
 /** Oyun günlüğüne düşen son olayı birkaç saniye gösterir. */
 export function Toast() {
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   toast: {
     position: 'absolute',
     left: space.s,
-    right: space.s,
+    right: 132,
     bottom: space.s,
     backgroundColor: 'rgba(6,12,22,0.9)',
     borderColor: colors.line,
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
-  text: { fontSize: 12, color: colors.ink },
+  text: { fontSize: 12, color: colors.ink, fontFamily: font.body },
 });

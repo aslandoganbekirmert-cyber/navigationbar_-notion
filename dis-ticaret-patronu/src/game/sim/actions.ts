@@ -22,7 +22,12 @@ const RIVAL_NAMES = ['Boğaziçi Lojistik', 'Ege Ticaret', 'Anadolu Export', 'Ke
 
 export function createInitialState(seed: number): GameState {
   const s: GameState = {
-    version: 2,
+    version: 3,
+    muhur: 15,
+    rewardedLevel: 1,
+    rank: 0,
+    extraSlots: 0,
+    daily: { key: '', streak: 0 },
     clock: 0,
     profile: { firm: '', color: '#E2B65C', province: 'istanbul', started: false },
     cash: 0,
@@ -187,7 +192,6 @@ export function upgradeOffice(state: GameState): ActionResult {
 export function buyDecor(state: GameState, decorId: string): ActionResult {
   const d = DECOR.find((x) => x.id === decorId);
   if (!d || state.office.decor.includes(decorId)) return fail(state, 'var');
-  if (state.office.tier < 3) return fail(state, 'seviye');
   const s = clone(state);
   if (!pay(s, px(s, d.cost))) return fail(state, 'nakit');
   s.office.decor.push(decorId);
@@ -436,7 +440,8 @@ export function sellLife(state: GameState, itemId: string): ActionResult {
 export function takeLoan(state: GameState, kind: 'ticari' | 'ihracat', amount: number, months: number): ActionResult {
   if (amount <= 0 || amount > creditLimit(state, kind)) return fail(state, 'limit');
   const s = clone(state);
-  const rate = loanRate(s, kind);
+  if (months < 3 || months > 48) return fail(state, 'yok');
+  const rate = loanRate(s, kind, months);
   const payment = (amount * rate) / (1 - Math.pow(1 + rate, -months));
   s.bank.loans.push({ id: id(s, 'b'), kind, principal: amount, rate, monthsLeft: months, payment: Math.round(payment) });
   s.cash += amount;

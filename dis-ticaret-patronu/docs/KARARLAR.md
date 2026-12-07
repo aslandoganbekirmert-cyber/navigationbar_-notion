@@ -16,7 +16,7 @@ Bu belge oyunun temel teknik ve ürün kararlarını tek yerde tutar. Bir karar 
 | Gelir | Reklam ve uygulama içi satın alma altyapısı kurulur, ilk sürümde kapalı başlar. İlk mağaza sürümünde reklam, satın alma ve izleme yok. |
 | Tempo (2026-12-06) | Oyuncu geri bildirimi: "çok hızlı olmam gerekiyor". Bir oyun günü 1× hızda gerçek 2 dakika. Teklifler 15 oyun günü (30 dk) geçerli. Gümrük incelemesine 1 gün içinde karar verilmezse yük cezasız beklemeye alınır. Bütün kararların varsayılanı var ve süresi dolunca kendiliğinden uygulanır. Konsolda duraklat ve 1×/2×/4× hız; pazarlık masasında saat durur. |
 | Çevrimdışı ilerleme | En fazla 2 saat (60 oyun günü). Dönen oyuncu "Sabah gazetesi" ile özet görür. Duraklatılmış oyun kapalıyken de ilerlemez. |
-| Yazı tipi | Oyuna özgü iki aile: **Patron Sans** (gövde) ve **Patron Konteyner** (şablon harfli başlık ve rakamlar). SIL Açık Yazı Tipi Lisanslı Barlow'dan türetildi; lisans `assets/fonts/OFL.txt`. |
+| Yazı tipi | Oyuna özgü iki aile: **Patron Sans** (gövde, Inter türevi, sabit genişlikli rakamlar) ve **Patron Başlık** (başlık ve büyük rakamlar, Saira Semi Condensed türevi). Şablon (ortadan bölünmüş) harfler oyuncu geri bildirimiyle kaldırıldı. Lisans `assets/fonts/OFL.txt` (SIL OFL 1.1). |
 | Banka | Ticari ve ihracat kredisi (taksitli), mevduat, döviz alım satımı (makaslı), dövizi tutma seçeneği, faktoring, kredi notu, eksi bakiyede kredili mevduat faizi. |
 | Çok oyunculu | Gerçek çevrimiçi lig ve dernek sunucu ister; ilk sürümde lig ve rakip firmalar yapay (12 simüle firma). Sunucu (Supabase) sonraki adım. |
 
@@ -87,3 +87,15 @@ docs/             Tasarım belgesi, kararlar, prototip
 - Ekonomik formüllerin son ayarları (oyun testiyle netleşecek)
 - Premium para biriminin adı
 - Global sürümde oyunun adı
+
+## Tempo, Mühür ve büyüme (v3)
+
+| Konu | Karar |
+|---|---|
+| Tempo | 1 oyun günü = 1 gerçek dakika (v2'de 2 dk). Kayıt sürümü 3; v2 kayıtları zaman birimi değiştiği için yeni oyuna döner. Seviye eşikleri düşürüldü, büyük parti boyları 2. seviyede açılıyor, kâr başına XP iki katı. |
+| Mühür | Özel para. Kazanç: görev +3, seviye 5–14, unvan 10–100, aylık lig ilk 3'e 8/5/3, günlük giriş 1–5 (+5 her 7. gün). Harcama: sevkiyatı anında vardırma (kalan gün/3), şube kurulumunu bitirme, ek sefer yuvası (en fazla 3), teklif yenileme. Her harcama nakitle de yapılabilir; nakit fiyatı Mühür değerinin 2 katı. Gerçek parayla satış `STORE_ENABLED` kapalı. |
+| Unvan merdiveni | Net varlığa göre: Esnaf → Tüccar (2 mn) → İhracatçı (8 mn) → Dış Ticaret A.Ş. (30 mn) → Ticaret Grubu (120 mn) → Holding (500 mn) → Dünya Devi (2,5 mr). Haritada "Hedef" kartı. |
+| Ofis | Kademe adları merkez iline göre ("Kayseri ticaret ofisi"); 1. kademe 3 yuvalı düzgün bir ofis. Dekor her kademede alınabilir. |
+| Kredi | Tutar kaydırıcıyla seçilir; vade 6/12/24/36 ay. Aylık faize vade farkı eklenir: (vade−12)/12 × %0,3. |
+| İthalat dengesi | Her ilde en az 2 ithalat rotası: eksik ilde ihracat rotalarının tersi, o yabancı şehrin sattığı ürünlerle eklenir. Teklifler ~%45 ithalat. |
+| Haberler | Daha büyük haber bandı, dokununca tüm haberler; iyi/kötü haberde haritada manşet. |
