@@ -1,6 +1,6 @@
 # Dış Ticaret Patronu
 
-> **Oyunu denemek için:** [KURULUM.md](../KURULUM.md) adımlarını izle.
+> **Kurulum:** Oyunun çalıştırılması için [KURULUM.md](../KURULUM.md) rehberine bakın.
 
 Mahmutpaşa'daki tek odalı ofisten dünyaya açılan bir ticaret holdingine: iOS ve Android için ticaret simülasyonu.
 

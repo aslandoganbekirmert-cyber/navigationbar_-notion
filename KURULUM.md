@@ -1,39 +1,25 @@
-# Dış Ticaret Patronu · Kurulum
+# Dış Ticaret Patronu · Kurulum Rehberi
 
-Oyunu kendi telefonunda ya da bilgisayarında denemek için bu sayfadaki adımları sırayla izle.
-Bilgisayar bilgisi gerekmez; komutları kopyalayıp yapıştırman yeterli.
+Bu rehber, oyunun bir bilgisayarda çalıştırılıp telefonda veya tarayıcıda denenmesi için gereken adımları açıklar. Komutların sırasıyla kopyalanıp yapıştırılması yeterlidir; ek teknik bilgi gerekmez.
 
 ---
 
-## Yol 1: Sadece telefondan dene (en kolayı)
+## 1. Gereksinimler (yalnızca ilk kurulumda)
 
-Oyunu bilgisayarında çalıştıran biri (ör. ağabeyin) sana bir **QR kod** gönderir. Sen sadece okutursun.
-
-1. Telefonuna **Expo Go** uygulamasını yükle:
+1. **Node.js** (sürüm 20 veya üzeri): <https://nodejs.org> adresinden "LTS" olarak işaretlenmiş sürümü indirip kurun.
+2. **Git**: <https://git-scm.com/downloads> adresinden işletim sisteminize uygun sürümü indirip kurun.
+3. **GitHub erişimi**: Depo gizlidir. Depo sahibinin gönderdiği davet e-postasını onaylayın.
+4. **Expo Go** (oyunu telefonda açmak için):
    - iPhone: App Store'da "Expo Go"
    - Android: Google Play'de "Expo Go"
-2. Expo Go'yu aç. iPhone'da giriş isterse ücretsiz bir Expo hesabı aç ve giriş yap.
-3. Sana gelen QR kodu okut:
-   - iPhone: normal **Kamera** uygulamasıyla okut, çıkan bağlantıya dokun.
-   - Android: Expo Go içindeki **Scan QR code** düğmesiyle okut.
-4. Oyun açılır. Telefonu **yan** çevir.
 
-> Oyunu çalıştıran bilgisayar kapanırsa oyun da kapanır. Açılmıyorsa ona "komut çalışıyor mu?" diye sor.
+   iPhone'da Expo Go oturum açılmasını isteyebilir. Bu durumda ücretsiz bir Expo hesabı oluşturup giriş yapın.
 
 ---
 
-## Yol 2: Kendi bilgisayarında çalıştır
+## 2. Oyunun indirilmesi
 
-### Bir kez yapılacaklar
-
-1. **Node.js** kur: <https://nodejs.org> → "LTS" yazan sürümü indir, kur. (Sürüm 20 ya da üstü.)
-2. **Git** kur: <https://git-scm.com/downloads> → kendi işletim sistemini seç, kur.
-3. GitHub hesabın bu depoya eklenmiş olmalı (davet e-postasını onayla).
-4. Telefonuna **Expo Go** yükle (yukarıdaki Yol 1, adım 1).
-
-### Oyunu indir
-
-Bir **Terminal** aç (Windows'ta "PowerShell", Mac'te "Terminal") ve sırayla yapıştır:
+Bir terminal açın (Windows'ta "PowerShell", macOS'ta "Terminal") ve aşağıdaki komutları sırasıyla çalıştırın:
 
 ```bash
 git clone https://github.com/aslandoganbekirmert-cyber/navigationbar_-notion.git
@@ -43,25 +29,32 @@ cd dis-ticaret-patronu
 npm install
 ```
 
-`npm install` birkaç dakika sürebilir; bitene kadar bekle.
+`npm install` komutunun tamamlanması birkaç dakika sürebilir.
 
-### Oyunu başlat
+---
 
-Aynı klasördeyken:
+## 3. Oyunun başlatılması
+
+`dis-ticaret-patronu` klasöründe aşağıdaki komutu çalıştırın:
 
 ```bash
 npx expo start --tunnel
 ```
 
-- İlk seferde "@expo/ngrok yüklensin mi?" diye sorarsa **Y** yazıp Enter'a bas.
-- Ekranda bir **QR kod** çıkar. Telefonla okut (Yol 1, adım 3). Oyun telefonunda açılır.
-- Bilgisayarın tarayıcısında oynamak istersen terminalde **w** tuşuna bas.
-- QR kodu başkasına gönderirsen o da kendi telefonundan oynayabilir (terminal açık kaldığı sürece).
-- Kapatmak için terminalde **Ctrl + C**.
+- İlk çalıştırmada "@expo/ngrok" paketinin yüklenmesi sorulursa **Y** yazıp Enter tuşuna basın.
+- Terminalde bir **QR kod** görüntülenir:
+  - **iPhone:** Kamera uygulamasıyla QR kodu okutun ve açılan bağlantıya dokunun.
+  - **Android:** Expo Go uygulamasındaki **Scan QR code** düğmesiyle QR kodu okutun.
+- Oyun telefonda açılır. Oyun yatay ekran için tasarlanmıştır; telefonu yan çevirin.
+- Oyunu bilgisayarın tarayıcısında açmak için terminalde **w** tuşuna basın.
+- Terminal açık kaldığı sürece aynı QR kod başka bir telefondan da okutulabilir.
+- Oyunu durdurmak için terminalde **Ctrl + C** tuşlarına basın. Terminal kapatıldığında telefondaki oyun da kapanır.
 
-### Yeni sürüm gelince
+---
 
-Oyun güncellendiğinde `dis-ticaret-patronu` klasöründeyken:
+## 4. Güncellemelerin alınması
+
+Yeni bir sürüm yayımlandığında `dis-ticaret-patronu` klasöründe şu komutları çalıştırın:
 
 ```bash
 git pull
@@ -71,15 +64,15 @@ npx expo start --tunnel --clear
 
 ---
 
-## Sorun çıkarsa
+## 5. Sık karşılaşılan sorunlar
 
 | Sorun | Çözüm |
 |---|---|
-| `git`, `node` ya da `npx` "bulunamadı" diyor | Node.js veya Git kurulmamış. Kurup terminali kapatıp yeniden aç. |
-| QR okutunca "bağlanamadı" | Komutu `--tunnel` ile çalıştırdığından emin ol. Terminal açık mı bak. |
-| iPhone'da "You need to be signed in" | Bilgisayarda `npx expo login` yaz, Expo hesabınla gir. Telefondaki Expo Go'da da aynı hesapla giriş yap. |
-| Eski görüntü geliyor | `npx expo start --tunnel --clear` ile başlat. |
-| Oyun dik açılıyor | Telefonun ekran döndürme kilidini kapat, telefonu yan çevir. |
-| Kayıt sıfırlandı | Büyük güncellemelerden sonra eski kayıt silinip yeni oyun başlayabilir; bu normal. |
+| `git`, `node` veya `npx` komutu bulunamıyor | Node.js veya Git kurulu değildir. Kurulumdan sonra terminali kapatıp yeniden açın. |
+| QR kod okutulduğunda bağlantı kurulamıyor | Komutun `--tunnel` seçeneğiyle çalıştırıldığını ve terminalin açık olduğunu kontrol edin. |
+| iPhone'da "You need to be signed in" uyarısı | Bilgisayarda `npx expo login` komutuyla Expo hesabına giriş yapın; telefondaki Expo Go'da da aynı hesapla oturum açın. |
+| Eski sürüm görüntüleniyor | Oyunu `npx expo start --tunnel --clear` komutuyla başlatın. |
+| Oyun dikey açılıyor | Telefonun ekran döndürme kilidini kapatıp cihazı yatay konuma getirin. |
+| Kayıtlı oyun sıfırlandı | Bazı büyük güncellemelerde eski kayıtlar uyumsuz hale gelir ve yeni oyun başlar. Bu beklenen bir durumdur. |
 
-Takıldığın yeri ekran görüntüsüyle gönder.
+Çözülemeyen bir sorunda hata mesajının ekran görüntüsünü depo sahibine iletin.
