@@ -148,8 +148,8 @@ function FlowPath({ d, color, k, flow, width }: { d: string; color: string; k: n
   );
 }
 
-/** Aktif sevkiyat güzergâhları. */
-const Active = memo(function Active({ k, routes, selected, flow }: { k: number; routes: string; selected: string; flow: SharedValue<number> }) {
+/** Aktif sevkiyat güzergâhlarının durağan kısmı (parıltı + çizgi); akan kesikler ayrı katmanda. */
+const Active = memo(function Active({ k, routes, selected }: { k: number; routes: string; selected: string }) {
   const list = routes ? [...new Set(routes.split(','))] : [];
   return (
     <G>
@@ -162,11 +162,50 @@ const Active = memo(function Active({ k, routes, selected, flow }: { k: number; 
           <G key={id}>
             <Path d={ROUTE_D[id]} fill="none" stroke={c} strokeOpacity={sel ? 0.3 : 0.16} strokeWidth={(sel ? 7 : 5) * k} strokeLinecap="round" strokeLinejoin="round" />
             <Path d={ROUTE_D[id]} fill="none" stroke={c} strokeOpacity={sel ? 0.75 : 0.5} strokeWidth={(sel ? 1.8 : 1.3) * k} strokeLinecap="round" strokeLinejoin="round" />
-            <FlowPath d={ROUTE_D[id]} color={c} k={k} flow={flow} width={(sel ? 2.8 : 2) * k} />
           </G>
         );
       })}
     </G>
+  );
+});
+
+/**
+ * Akan kesikli çizgiler için ayrı, küçük SVG: yalnızca aktif rotaların kapsadığı dikdörtgen kadar.
+ * Her karede yalnız bu tuval yeniden boyanır; büyük durağan harita dokunulmadan kalır.
+ */
+export const FlowLayer = memo(function FlowLayer({ box, k, routes, selected, flow }: { box: Box; k: number; routes: string; selected: string; flow: SharedValue<number> }) {
+  const list = routes ? [...new Set(routes.split(','))].filter((id) => ROUTE_BY_ID[id]) : [];
+  if (!list.length) return null;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const id of list)
+    for (const [x, y] of PATHS[id].points) {
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+  const m = 6 * box.k;
+  x0 = Math.max(box.x, x0 - m);
+  y0 = Math.max(box.y, y0 - m);
+  x1 = Math.min(box.x + box.w, x1 + m);
+  y1 = Math.min(box.y + box.h, y1 + m);
+  if (x1 <= x0 || y1 <= y0) return null;
+  const left = (x0 - box.x) / box.k;
+  const top = (y0 - box.y) / box.k;
+  return (
+    <Svg
+      pointerEvents="none"
+      width={(x1 - x0) / box.k}
+      height={(y1 - y0) / box.k}
+      viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
+      style={{ position: 'absolute', left, top }}>
+      {list.map((id) => (
+        <FlowPath key={id} d={ROUTE_D[id]} color={modeColor[ROUTE_BY_ID[id].mode]} k={k} flow={flow} width={(id === selected ? 2.8 : 2) * k} />
+      ))}
+    </Svg>
   );
 });
 
@@ -183,10 +222,11 @@ const Cities = memo(function Cities({ k, offices, hq, busy, depots }: { k: numbe
   const own = useMemo(() => new Set(offices.split(',')), [offices]);
   const busySet = useMemo(() => new Set(busy ? busy.split(',') : []), [busy]);
   const showFacilities = k < 1.3;
+  const showCityChips = k < 0.8;
   const chips = useMemo(() => {
     if (!showFacilities) return [];
     const side: Record<string, number> = {};
-    return FACILITIES.map((f) => {
+    const all = FACILITIES.filter((f) => showCityChips || f.kind === 'kapi' || f.kind === 'kanal').map((f) => {
       if (f.kind === 'liman' || f.kind === 'havalimani') {
         const cityId = f.id.slice(2);
         const n = (side[cityId] = (side[cityId] ?? 0) + 1);
@@ -194,7 +234,12 @@ const Cities = memo(function Cities({ k, offices, hq, busy, depots }: { k: numbe
       }
       return { ...f, cx: f.x, cy: f.y, gate: true };
     });
-  }, [showFacilities, k]);
+    // Geçişler önce; birbirine 11 pikselden yakın simgelerin ikincisi çizilmez.
+    const kept: typeof all = [];
+    for (const f of [...all.filter((x) => x.gate), ...all.filter((x) => !x.gate)])
+      if (!kept.some((o) => Math.hypot(o.cx - f.cx, o.cy - f.cy) < 11 * k)) kept.push(f);
+    return kept;
+  }, [showFacilities, showCityChips, k]);
   const labels = useMemo(() => {
     const items: LabelIn[] = [];
     for (const c of Object.values(CITIES)) {
@@ -210,6 +255,8 @@ const Cities = memo(function Cities({ k, offices, hq, busy, depots }: { k: numbe
       const [x, y] = project(c.pos);
       items.push({ id: c.id, text: c.name, x, y, size: isHq ? 14 : mine || active ? 13 : 12, bold: isHq || mine, prio });
     }
+    // Geçiş adları da aynı çakışma denetiminden geçer (düşük öncelik).
+    if (k < 0.8) for (const f of chips) if (f.gate) items.push({ id: `g:${f.id}`, text: f.name, x: f.cx, y: f.cy, size: 10, prio: 14 });
     const blocked = [
       ...chips.map((f) => ({ x0: f.cx - 6 * k, y0: f.cy - 6 * k, x1: f.cx + 6 * k, y1: f.cy + 6 * k })),
       ...(depots ? depots.split('|') : []).map((e) => {
@@ -242,16 +289,6 @@ const Cities = memo(function Cities({ k, offices, hq, busy, depots }: { k: numbe
               strokeLinejoin="round"
             />
           </G>
-          {f.gate && k < 0.8 && (
-            <>
-              <SvgText x={f.cx} y={f.cy + 16 * k} fontSize={9.5 * k} fontFamily={font.semi} textAnchor="middle" stroke="#050B15" strokeWidth={3 * k} strokeLinejoin="round" fill="#050B15">
-                {f.name}
-              </SvgText>
-              <SvgText x={f.cx} y={f.cy + 16 * k} fontSize={9.5 * k} fontFamily={font.semi} textAnchor="middle" fill={CHIP_COLOR[f.kind]} fillOpacity={0.9}>
-                {f.name}
-              </SvgText>
-            </>
-          )}
         </G>
       ))}
       {Object.values(CITIES).map((c) => {
@@ -272,7 +309,8 @@ const Cities = memo(function Cities({ k, offices, hq, busy, depots }: { k: numbe
       {labels.map((l) => {
         const isHq = l.id === hq;
         const mine = own.has(l.id);
-        const color = isHq ? colors.gold : mine ? '#EBCB86' : busySet.has(l.id) ? colors.ink : CITIES[l.id].domestic ? '#AFC0D6' : '#C9D7E8';
+        const gate = l.id.startsWith('g:');
+        const color = gate ? '#D9B66E' : isHq ? colors.gold : mine ? '#EBCB86' : busySet.has(l.id) ? colors.ink : CITIES[l.id]?.domestic ? '#AFC0D6' : '#C9D7E8';
         const t = { x: l.lx, y: l.ly, fontSize: l.size * k, fontFamily: l.bold ? font.bold : font.semi, textAnchor: l.anchor };
         return (
           <G key={`l${l.id}`}>
@@ -356,11 +394,10 @@ export interface StaticMapProps {
   selectedRoute: string;
   depots: string;
   events: EventInfo[];
-  flow: SharedValue<number>;
 }
 
 /** Tüm durağan harita: tek SVG, taşma paylı viewBox. Yalnızca görünüm kalıcılaşınca ya da veri değişince çizilir. */
-export const StaticMap = memo(function StaticMap({ box, k, offices, hq, open, active, busy, selectedRoute, depots, events, flow }: StaticMapProps) {
+export const StaticMap = memo(function StaticMap({ box, k, offices, hq, open, active, busy, selectedRoute, depots, events }: StaticMapProps) {
   const [hx, hy] = project(CITIES[hq]?.pos ?? CITIES.istanbul.pos);
   return (
     <Svg width={box.pw} height={box.ph} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ position: 'absolute', left: 0, top: 0 }} accessibilityLabel="Sevkiyat haritası">
@@ -371,9 +408,9 @@ export const StaticMap = memo(function StaticMap({ box, k, offices, hq, open, ac
           <Stop offset="1" stopColor="#040A15" />
         </RadialGradient>
         <LinearGradient id="land" x1="0" y1={BOUNDS.y0} x2="0" y2={BOUNDS.y1 * 0.6} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#1A2F4C" />
-          <Stop offset="0.5" stopColor="#14263F" />
-          <Stop offset="1" stopColor="#101F35" />
+          <Stop offset="0" stopColor="#1E3656" />
+          <Stop offset="0.5" stopColor="#172C48" />
+          <Stop offset="1" stopColor="#12233B" />
         </LinearGradient>
         <RadialGradient id="officeGlow" cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={colors.gold} stopOpacity={0.38} />
@@ -386,7 +423,7 @@ export const StaticMap = memo(function StaticMap({ box, k, offices, hq, open, ac
       <Rect x={box.x} y={box.y} width={box.w} height={box.h} fill="url(#sea)" />
       <Base k={k} />
       <Lanes k={k} open={open} />
-      <Active k={k} routes={active} selected={selectedRoute} flow={flow} />
+      <Active k={k} routes={active} selected={selectedRoute} />
       <Cities k={k} offices={offices} hq={hq} busy={busy} depots={depots} />
       <Depots k={k} depots={depots} />
       <Events k={k} events={events} />

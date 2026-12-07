@@ -66,8 +66,8 @@ export function placeLabels(items: LabelIn[], k: number, dots: { x: number; y: n
       const x0 = px + dx - (anchor === 'end' ? w : anchor === 'middle' ? w / 2 : 0);
       const r: Rect = { x0: x0 - pad, x1: x0 + w + pad, y0: py + dy - h * 0.82 - pad, y1: py + dy + h * 0.2 + pad };
       if (placed.some((p) => hit(p, r))) continue;
-      // Kendi noktası dışındaki noktaların üstüne binmesin.
-      if (dotRects.some((d) => hit(d, r) && !(Math.abs((d.x0 + d.x1) / 2 - px) < 0.5 && Math.abs((d.y0 + d.y1) / 2 - py) < 0.5))) continue;
+      // Kendi noktası dışındaki noktaların üstüne binmesin (genel merkez/ofis/aktif şehir adları hariç: onlar her zaman yazılır).
+      if (it.prio < 70 && dotRects.some((d) => hit(d, r) && !(Math.abs((d.x0 + d.x1) / 2 - px) < 0.5 && Math.abs((d.y0 + d.y1) / 2 - py) < 0.5))) continue;
       placed.push(r);
       out.push({ ...it, lx: (px + dx) * k, ly: (py + dy) * k, anchor });
       break;

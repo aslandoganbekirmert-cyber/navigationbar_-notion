@@ -88,9 +88,11 @@ function Badge({ mode, alert }: { mode: Mode; alert: boolean }) {
         </LinearGradient>
       </Defs>
       <Trail mode={mode} color={c} />
-      <Circle r={12.5} fill={c} opacity={0.16} />
-      <Circle r={10.5} fill="#07101D" stroke={alert ? colors.warn : c} strokeWidth={1.6} />
-      <TopGlyph mode={mode} color={c} />
+      <Circle r={14} fill={c} opacity={0.16} />
+      <Circle r={11.5} fill="#07101D" stroke={alert ? colors.warn : c} strokeWidth={1.7} />
+      <G transform="scale(1.2)">
+        <TopGlyph mode={mode} color={c} />
+      </G>
     </Svg>
   );
 }
@@ -175,46 +177,67 @@ export const PulseRing = memo(function PulseRing({ x, y, color, size, pulse, pha
   );
 });
 
-/** Gölge şeridinin doğal genişliği (piksel); 3 tam gün (1080°) çizilir, ölçekle gerilir. */
-const NIGHT_W = 1024;
+const NIGHT = '#000611';
+const NIGHT_A = 0.3;
+
+/** Gece kuşağının bir kopyası: sol alacakaranlık, gece, sağ alacakaranlık (genişlikler yalnız ölçeğe bağlı). */
+function NightBand({ edge, core, ph, style }: { edge: number; core: number; ph: number; style: object }) {
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: 2 * edge + core, height: ph, flexDirection: 'row' }, style]}>
+      <Svg width={edge} height={ph}>
+        <Defs>
+          <LinearGradient id="nightL" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={NIGHT} stopOpacity={0} />
+            <Stop offset="1" stopColor={NIGHT} stopOpacity={NIGHT_A} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={edge} height={ph} fill="url(#nightL)" />
+      </Svg>
+      <View style={{ width: core, height: ph, backgroundColor: NIGHT, opacity: NIGHT_A }} />
+      <Svg width={edge} height={ph}>
+        <Defs>
+          <LinearGradient id="nightR" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={NIGHT} stopOpacity={NIGHT_A} />
+            <Stop offset="1" stopColor={NIGHT} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={edge} height={ph} fill="url(#nightR)" />
+      </Svg>
+    </Animated.View>
+  );
+}
 
 /**
- * Gece yarıküresi: oyun saatine göre batıya kayan yumuşak gölge. Tek bir dikey degrade şerit;
- * konumu UI iş parçacığında hesaplanır.
+ * Gece yarıküresi: oyun saatine göre batıya kayan yumuşak gölge (basit dikey sınır, mevsim yok).
+ * Kuşaklar bir kez boyanır; her karede yalnızca yatay konumları (UI iş parçacığında) değişir.
  */
 export const NightShade = memo(function NightShade({ box, clock }: { box: Box; clock: SharedValue<number> }) {
-  const { x: bx, k } = box;
-  const style = useAnimatedStyle(() => {
+  const { x: bx, k, ph } = box;
+  /** 360° piksel karşılığı; alacakaranlık 40°, tam gece 140°. */
+  const P = 2880 / k;
+  const edge = P / 9;
+  const core = (P * 140) / 360;
+  const width = 2 * edge + core;
+  const start = (i: number) => {
+    'worklet';
     const c = clock.get();
     const tod = (((c % DAY) + DAY) % DAY) / DAY;
     // Öğlen (0.5) güneş Türkiye üstünde; zaman ilerledikçe batıya kayar.
     const sun = 35 - (tod - 0.5) * 360;
-    const sx = ((sun + 12) * 8 - bx) / k;
-    const period = 2880 / k;
-    let x0 = sx % period;
-    if (x0 > 0) x0 -= period;
-    const scale = (3 * period) / NIGHT_W;
-    return { transform: [{ translateX: x0 - NIGHT_W / 2 + (NIGHT_W * scale) / 2 }, { scaleX: scale }] };
-  });
-  const stops: [number, number][] = [];
-  for (let p = 0; p < 3; p++) {
-    const o = p * 360;
-    stops.push([o, 0], [o + 70, 0], [o + 110, 1], [o + 250, 1], [o + 290, 0]);
-  }
-  stops.push([1080, 0]);
+    let s = ((sun + 12) * 8 - bx) / k + (P * 70) / 360;
+    // İlk kopya görünür alanın hemen soluna (−width, P − width] aralığına alınır.
+    s = ((((s + width) % P) + P) % P) - width;
+    return s + i * P;
+  };
+  const a = useAnimatedStyle(() => ({ transform: [{ translateX: start(0) }] }));
+  const b = useAnimatedStyle(() => ({ transform: [{ translateX: start(1) }] }));
+  const c = useAnimatedStyle(() => ({ transform: [{ translateX: start(2) }] }));
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: NIGHT_W, height: box.ph }, style]}>
-      <Svg width={NIGHT_W} height={box.ph} viewBox="0 0 1080 10" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id="night" x1="0" y1="0" x2="1080" y2="0" gradientUnits="userSpaceOnUse">
-            {stops.map(([o, a], i) => (
-              <Stop key={i} offset={o / 1080} stopColor="#000611" stopOpacity={a * 0.3} />
-            ))}
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={1080} height={10} fill="url(#night)" />
-      </Svg>
-    </Animated.View>
+    <>
+      <NightBand edge={edge} core={core} ph={ph} style={a} />
+      <NightBand edge={edge} core={core} ph={ph} style={b} />
+      {P < box.pw + width && <NightBand edge={edge} core={core} ph={ph} style={c} />}
+    </>
   );
 });
 

@@ -15,6 +15,12 @@ export interface Facility {
 }
 
 const SEA: Mode[] = ['gemi', 'roro'];
+/** Kıyı şehirleri: iç bölgeden çıkan deniz rotalarının limanı şehirde değildir, simge gösterilmez. */
+const COASTAL = new Set([
+  'istanbul', 'izmir', 'mersin', 'kocaeli', 'hatay', 'antalya', 'samsun', 'trabzon', 'rize', 'tekirdag', 'rotterdam', 'hamburg', 'trieste',
+  'shenzhen', 'sanghay', 'dubai', 'newyork', 'novorossiysk', 'kostence', 'marsilya', 'barselona', 'iskenderiye', 'cidde', 'kazablanka',
+  'mumbai', 'singapur', 'tokyo', 'houston', 'losangeles', 'santos', 'seul', 'baku', 'londra',
+]);
 
 /** Geçiş noktaları (rota `via` ve gümrük yeri adlarından). */
 export const GATES: { id: string; name: string; kind: FacilityKind; pos: LonLat; match: string }[] = [
@@ -43,7 +49,7 @@ export const FACILITIES: Facility[] = (() => {
   const out: Facility[] = [];
   for (const id of ports) {
     const c = CITIES[id];
-    if (!c) continue;
+    if (!c || !COASTAL.has(id)) continue;
     const [x, y] = project(c.pos);
     out.push({ id: `p-${id}`, kind: 'liman', name: c.name, x, y });
   }
