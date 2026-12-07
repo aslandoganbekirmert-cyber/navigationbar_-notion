@@ -224,7 +224,7 @@ export default function CommandRoom() {
 
   return (
     <View style={s.root}>
-      <WorldMap style={StyleSheet.absoluteFill} initialRegion="avrupa" topInset={insets.top} />
+      <WorldMap style={StyleSheet.absoluteFill} initialRegion="avrupa" insets={insets} />
       <View style={[StyleSheet.absoluteFill, { paddingTop: safe.top + GAP, paddingLeft: padL, paddingRight: padR, paddingBottom: GAP, gap: GAP }]} pointerEvents="box-none">
         <Hud />
         <View style={s.body} pointerEvents="box-none">

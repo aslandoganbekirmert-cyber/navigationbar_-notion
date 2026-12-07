@@ -43,7 +43,7 @@ export default function TitleScreen() {
   return (
     <View style={s.root}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <WorldMap style={{ flex: 1 }} initialRegion="dunya" />
+        <WorldMap style={{ flex: 1 }} initialRegion="dunya" controls={false} />
       </View>
       <View style={[StyleSheet.absoluteFill, s.shade]} pointerEvents="none" />
       <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}>
