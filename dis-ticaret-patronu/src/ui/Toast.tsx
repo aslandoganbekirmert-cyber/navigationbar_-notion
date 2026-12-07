@@ -26,8 +26,8 @@ export function Toast() {
 const styles = StyleSheet.create({
   toast: {
     position: 'absolute',
-    left: space.s,
-    right: 132,
+    left: '28%',
+    right: '28%',
     bottom: space.s,
     backgroundColor: 'rgba(6,12,22,0.9)',
     borderColor: colors.line,

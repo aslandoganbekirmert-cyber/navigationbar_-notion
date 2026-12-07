@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   keyOn: { borderColor: colors.gold, backgroundColor: 'rgba(226,182,92,0.16)' },
-  keyText: { fontSize: 9, fontFamily: font.bold, letterSpacing: 0.8 },
+  keyText: { fontSize: 10, fontFamily: font.bold, letterSpacing: 0.8 },
   speed: { flexDirection: 'row', gap: 2, padding: 2, borderRadius: radius.s, borderWidth: 1, borderColor: colors.line, backgroundColor: '#050a12' },
   speedKey: { width: 38, height: 38, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   speedText: { fontFamily: font.display, fontSize: 13, color: colors.ink },

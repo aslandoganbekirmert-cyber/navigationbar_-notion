@@ -28,10 +28,10 @@ export function DepotManage({ g, city }: { g: GameState; city: string }) {
 
   return (
     <ScrollView contentContainerStyle={s.list}>
+      <DepotSummary g={g} city={city} />
       <Fit aspect={2.4} max={260}>{(w) => <DepotArt kind={d.kind} size={d.size} width={w} />}</Fit>
       <T v="kicker">{KIND_LABEL[d.kind].toLocaleUpperCase('tr')}</T>
       <ErrorLine error={error} />
-      <DepotSummary g={g} city={city} />
 
       {d.kind === 'ardiye' ? (
         <View style={s.box}>

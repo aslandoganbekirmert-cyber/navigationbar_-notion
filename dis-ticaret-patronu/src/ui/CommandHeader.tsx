@@ -54,29 +54,37 @@ export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
       <View style={styles.sep} />
       <View>
         <Text style={styles.date}>{dateText(g.clock)}</Text>
-        <View style={styles.clocks}>
-          {ZONES.slice(0, wide ? ZONES.length : 2).map(([name, off]) => (
-            <Text key={name} style={[styles.clock, mono]}>
-              <Text style={styles.zone}>{name} </Text>
-              {hhmm(g.clock, off)}
-            </Text>
-          ))}
-        </View>
+        {wide ? (
+          <View style={styles.clocks}>
+            {ZONES.map(([name, off]) => (
+              <Text key={name} style={[styles.clock, mono]}>
+                <Text style={styles.zone}>{name} </Text>
+                {hhmm(g.clock, off)}
+              </Text>
+            ))}
+          </View>
+        ) : (
+          <Text style={[styles.clock, mono]}>{hhmm(g.clock, 0)}</Text>
+        )}
       </View>
       <View style={styles.sep} />
       <View style={{ gap: 2 }}>
         <Light label={speed === 0 ? 'DURAKLATILDI' : `GÜMRÜK`} on={speed !== 0 && customsOk} />
         <Light label={`YUVA ${g.shipments.length}/${n}`} on={g.shipments.length < n} />
       </View>
-      <View style={styles.sep} />
-      <View>
-        <Text style={styles.small}>
-          SV <Text style={styles.strong}>{level(g)}</Text> · İTİBAR <Text style={styles.strong}>{reputation(g)}</Text>
-        </Text>
-        <Text style={[styles.small, mono]}>
-          $ {g.fx.usd.toFixed(2)} · € {g.fx.eur.toFixed(2)}
-        </Text>
-      </View>
+      {wide ? (
+        <>
+          <View style={styles.sep} />
+          <View>
+            <Text style={styles.small}>
+              SV <Text style={styles.strong}>{level(g)}</Text> · İTİBAR <Text style={styles.strong}>{reputation(g)}</Text>
+            </Text>
+            <Text style={[styles.small, mono]}>
+              $ {g.fx.usd.toFixed(2)} · € {g.fx.eur.toFixed(2)}
+            </Text>
+          </View>
+        </>
+      ) : null}
       <Pressable
         onPress={() => router.push('/muhur')}
         hitSlop={6}
@@ -97,20 +105,20 @@ export function CommandHeader({ title = 'Komuta Odası' }: { title?: string }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { height: 40, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.s },
-  kicker: { fontSize: 9, letterSpacing: 2, fontFamily: font.bold, color: colors.gold },
-  firm: { fontSize: 14, fontFamily: font.display },
+  bar: { height: 46, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.s },
+  kicker: { fontSize: 10, letterSpacing: 2, fontFamily: font.bold, color: colors.gold },
+  firm: { fontSize: 16, fontFamily: font.display },
   sep: { width: 1, height: 24, backgroundColor: colors.line },
-  date: { fontSize: 11, fontFamily: font.semi, color: colors.ink },
+  date: { fontSize: 13, fontFamily: font.semi, color: colors.ink },
   clocks: { flexDirection: 'row', gap: space.s },
-  clock: { fontSize: 10, fontFamily: font.semi, color: colors.ink },
+  clock: { fontSize: 11, fontFamily: font.semi, color: colors.ink },
   zone: { fontSize: 8, color: colors.mute, fontFamily: font.bold },
   lightRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   dot: { width: 7, height: 7, borderRadius: 4, shadowOpacity: 0.9, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
-  lightText: { fontSize: 9, letterSpacing: 1, color: colors.mute, fontFamily: font.bold },
-  small: { fontSize: 10, color: colors.mute, fontFamily: font.body },
+  lightText: { fontSize: 10, letterSpacing: 1, color: colors.mute, fontFamily: font.bold },
+  small: { fontSize: 11, color: colors.mute, fontFamily: font.body },
   strong: { color: colors.ink, fontFamily: font.bold },
   muhur: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 30, borderRadius: 15, borderWidth: 1, borderColor: colors.edge, backgroundColor: colors.card },
   badge: { position: 'absolute', top: -2, right: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.warn },
-  cash: { fontSize: 19, fontFamily: font.displayX, color: colors.ink },
+  cash: { fontSize: 21, fontFamily: font.displayX, color: colors.ink },
 });

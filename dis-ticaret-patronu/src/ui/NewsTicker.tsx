@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { News } from '@/game/types';
 import { useGame } from '@/store/game';
@@ -8,10 +8,10 @@ import { useGame } from '@/store/game';
 import { colors, font, radius, space } from './theme';
 
 const TONE = { iyi: colors.profit, kotu: colors.warn, notr: colors.cyan };
-export const TICKER_H = 30;
+export const TICKER_H = 36;
 
 /** Haber bandı: son haberleri sırayla gösterir; dokununca tüm haberler açılır. */
-export function NewsTicker() {
+export function NewsTicker({ style }: { style?: StyleProp<ViewStyle> }) {
   const items = useGame((s) => s.game.news);
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -22,9 +22,8 @@ export function NewsTicker() {
   if (top.length === 0) return null;
   const n = top[i % top.length];
   return (
-    <>
-      <Pressable
-        style={styles.bar}
+    <Pressable
+        style={[styles.bar, style]}
         onPress={() => router.push('/haberler')}
         accessibilityRole="button"
         accessibilityLabel={`Haber: ${n.text}. Tüm haberler için dokun.`}>
@@ -36,14 +35,13 @@ export function NewsTicker() {
           {n.text}
         </Text>
         <Text style={styles.more}>TÜMÜ ›</Text>
-      </Pressable>
-      <Headline latest={items[0]} />
-    </>
+    </Pressable>
   );
 }
 
 /** Önemli (iyi/kötü) yeni haber gelince haritanın ortasında birkaç saniye manşet gösterir. */
-function Headline({ latest }: { latest?: News }) {
+export function Headline() {
+  const latest = useGame((s) => s.game.news[0]);
   // Ekran açıldığında zaten var olan haber manşete çıkmaz.
   const [firstId] = useState(latest?.id);
   const [closed, setClosed] = useState<string | undefined>();
@@ -75,25 +73,23 @@ function HeadlineCard({ n, onClose }: { n: News; onClose: () => void }) {
 
 const styles = StyleSheet.create({
   bar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
     height: TICKER_H,
+    borderRadius: radius.m,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.edge,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingRight: space.s,
     backgroundColor: 'rgba(6,12,22,0.94)',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.edge,
   },
   tagBox: { height: '100%', justifyContent: 'center', paddingHorizontal: 8 },
   tag: { fontFamily: font.displayX, fontSize: 12, color: colors.bg, letterSpacing: 0.5 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   text: { flex: 1, fontFamily: font.semi, fontSize: 13, color: colors.ink },
   more: { fontFamily: font.bold, fontSize: 11, color: colors.gold },
-  headWrap: { position: 'absolute', top: TICKER_H + 36, left: 0, right: 0, alignItems: 'center', paddingHorizontal: space.l },
+  headWrap: { position: 'absolute', top: TICKER_H + 70, left: 0, right: 0, alignItems: 'center', paddingHorizontal: space.l },
   head: {
     maxWidth: 440,
     backgroundColor: 'rgba(6,12,22,0.96)',

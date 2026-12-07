@@ -47,6 +47,9 @@ export function startNego(state: GameState, target: NegoTarget): { state: GameSt
     side = o.direction === 'ihracat' ? 'sat' : 'al';
     base = side === 'sat' ? o.value : o.cost;
   } else {
+    // Depo yazılımı çöktüyse stok pazarlığa çıkamaz.
+    const sw = s.depots[target.city]?.software;
+    if (sw?.crashed) return { state };
     base = round100(stockValue(s, target.city, target.id) * 0.92);
     if (!base) return { state };
   }

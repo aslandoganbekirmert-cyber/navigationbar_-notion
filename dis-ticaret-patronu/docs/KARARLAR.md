@@ -99,3 +99,17 @@ docs/             Tasarım belgesi, kararlar, prototip
 | Kredi | Tutar kaydırıcıyla seçilir; vade 6/12/24/36 ay. Aylık faize vade farkı eklenir: (vade−12)/12 × %0,3. |
 | İthalat dengesi | Her ilde en az 2 ithalat rotası: eksik ilde ihracat rotalarının tersi, o yabancı şehrin sattığı ürünlerle eklenir. Teklifler ~%45 ithalat. |
 | Haberler | Daha büyük haber bandı, dokununca tüm haberler; iyi/kötü haberde haritada manşet. |
+
+## Depo işletmesi (2026-12-07)
+
+Oyuncu geri bildirimi: "Depom neden var, ona ne ekleyebilirim?" Kiralık ve kendi depolar artık işletilen bir yer; liman ardiyesinde bunlar yok. Depo ekranının sağ sütunu üç sekme: **Genel** (eski yönetim + "Bu depo ayda kazandırıyor / masraf" kutusu), **Personel**, **Yazılım**. Kurallar `src/game/sim/depotOps.ts`, veriler `src/game/data/depotOps.ts`. Alanlar `Depot` üzerinde isteğe bağlı (`staff`, `software`, `intakeAt`): kayıt sürümü değişmedi, eski kayıtlar olduğu gibi açılır.
+
+| Konu | Karar |
+|---|---|
+| Personel (aylık maaş, px × il/zam çarpanı) | Depo şefi 40 bin (en fazla 1): depoya inen mal +%2 değer, hırsızlık −%30. Forklift operatörü 25 bin (2): her biri kapasite +%10. Güvenlikçi 20 bin (2): her biri hırsızlık −%40 (güvenlik eklentisiyle çarpılır). Depo muhasebecisi 30 bin (1): sayım farkını sıfırlar, kira/bakım faturasının %10'unu geri kazandırır. İşe alım bedava; çıkarmak 1 aylık maaş tazminat. |
+| Sayım farkı | Muhasebecisi olmayan depoda ayda %12 (forklift eklentisi ve yazılım azaltır): bir partinin değeri %5–10 düşer. |
+| Yazılım firmaları | **Raflı Yazılım**: 900 bin lisans, aylık yok, 4 gün kurulum, ayda %9 çöker, destek 5 gün, acil 120 bin; kapasite +%10, değer +%1, kayıp −%30. **StokPilot**: 250 bin kurulum + 65 bin/ay, 2 gün, %4, destek 2 gün, acil 60 bin; +%5 / +%3 / −%20. **Anadolu ERP**: 2,8 mn lisans + 20 bin/ay, 10 gün, %2, destek 3 gün, acil 200 bin; +%12 / +%2 / −%50, muhasebe modülü sayım farkı −%50. **Bulut Depo**: 60 bin + 22 bin/ay, 1 gün, %14, destek 4 gün, acil destek yok; +%6 / +%1 / −%15. |
+| Değer etkisi | "Mal değeri +%x" depoya inen partiye bir kez uygulanır (mal kabulü, `intakeAt` işareti), yazılım ve şef o an çalışıyorsa. |
+| Değiştirme ve kampanya | Firma değiştirmek veri taşıma 150 bin + 3 ek kurulum günü; eski lisans iade edilmez. Her firma yaklaşık 6 ayda bir kampanya yapar (ay ve firma sırasından türetilir, durum tutmaz): peşin ödeme −%40, ayın ilk günü haber bandında duyurulur. |
+| Çökme | Günlük olasılık = aylık / 30. Çökünce o depoda pazarlık kapanır (arayüzde), yazılımın etkileri durur; "Depo yazılımı çöktü" karar kartı açılır: desteği bekle (ücretsiz, firmanın destek günü; varsayılan, 2 gün içinde seçilmezse), acil ekip (nakit, firma veriyorsa) ya da 3 Mühür ile hemen. |
+| Giderler | Personel, abonelik ve muhasebe tasarrufu `monthlyCosts` satırları olarak ay sonunda kesilir. Kira biterse personel ayrılır, yazılım sözleşmesi biter. |

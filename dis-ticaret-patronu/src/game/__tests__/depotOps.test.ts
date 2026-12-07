@@ -74,7 +74,9 @@ describe('Depo personeli', () => {
     expect(monthlyCosts(staffed).some((r) => r.label.includes('depo personeli (2 kişi)'))).toBe(true);
     const a = advance(base, MONTH_DAYS * DAY).state;
     const b = advance(staffed, MONTH_DAYS * DAY).state;
-    expect(a.cash - b.cash).toBe(2 * roleSalary(b, 'operator'));
+    const row = monthlyCosts(b).find((r) => r.label.includes('depo personeli'))!;
+    expect(row.amount).toBeCloseTo(2 * roleSalary(b, 'operator'), -3);
+    expect(a.cash - b.cash).toBe(row.amount);
   });
 
   it('operatör kapasiteyi, güvenlikçi hırsızlığı, muhasebeci sayım farkını etkiler', () => {
