@@ -27,6 +27,8 @@ export interface MapGestureOptions {
   onStart: () => void;
   /** Çift dokunuş, kap koordinatlarında. */
   onDoubleTap: (x: number, y: number) => void;
+  /** Kaydırma/ölçekleme bitti (parmak kalktı ya da tekerlek durdu): görünüm kalıcı olarak çizilir. */
+  onEnd?: () => void;
 }
 
 const DOUBLE_MS = 300;
@@ -105,6 +107,7 @@ export class MapGestures {
 
   end() {
     const start = this.start;
+    if (this.moved) this.opts.onEnd?.();
     const now = Date.now();
     if (start && !this.moved && !this.multi && now - start.t < 400) {
       const last = this.lastTap;
@@ -179,6 +182,7 @@ export class MapGestures {
       window.addEventListener('pointerup', up);
       window.addEventListener('pointercancel', up);
     };
+    let idle: ReturnType<typeof setTimeout> | null = null;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       rect = el.getBoundingClientRect();
@@ -188,12 +192,18 @@ export class MapGestures {
       const { w: sw, h: sh } = this.opts.getSize();
       this.opts.onStart();
       this.opts.onMove(clampView(zoomAt(this.opts.getView(), factor, e.clientX - rect.left, e.clientY - rect.top, sw, sh), sh / sw));
+      if (idle) clearTimeout(idle);
+      idle = setTimeout(() => {
+        idle = null;
+        this.opts.onEnd?.();
+      }, 160);
     };
     el.addEventListener('pointerdown', down);
     el.addEventListener('wheel', wheel, { passive: false });
     return () => {
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('wheel', wheel);
+      if (idle) clearTimeout(idle);
       detach();
     };
   }
