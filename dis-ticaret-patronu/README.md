@@ -1,5 +1,7 @@
 # Dış Ticaret Patronu
 
+> **Oyunu denemek için:** [KURULUM.md](../KURULUM.md) adımlarını izle.
+
 Mahmutpaşa'daki tek odalı ofisten dünyaya açılan bir ticaret holdingine: iOS ve Android için ticaret simülasyonu.
 
 - Tasarım belgesi: [`docs/TASARIM.md`](docs/TASARIM.md)
