@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dış Ticaret Patronu – Harita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sade, sıcak, oyun gibi; bir lojistik ofisinin duvar haritası
+   IDEA: masadaki sevkiyat haritası, araçlar rotalarında canlı ilerler
+   PICTURE: deniz mavisi, kum rengi kara, renkli rota çizgileri ve araç rozetleri
+   COLOUR and TYPE: deniz + kum, her taşıma modunun tek rengi; Rubik
+   LAYOUT: üstte kasa çubuğu, büyük harita, altta/yanda sefer ve depo paneli */
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF7EE,#121B1F);--ink:light-dark(#1D2B33,#EAF0EE);--mute:light-dark(#56656C,#A6B4B5);
+--sea:light-dark(#A7D6E4,#143B49);--land:light-dark(#F1E6C8,#2B3A32);--edge:light-dark(#D3C190,#45594C);
+--card:light-dark(#FFFFFF,#1A262B);--line:light-dark(#E6DDC6,#2C3B40);
+--gemi:light-dark(#1561A3,#6DB3F2);--tir:light-dark(#C9471A,#FF8A57);--tren:light-dark(#6E42A8,#B996F0);
+--ucak:light-dark(#0B7F64,#4FD3AE);--roro:light-dark(#A0306B,#F07AB4);--depo:light-dark(#8A5A00,#F2C14E);
+--kar:light-dark(#137A3A,#5FDB8D);--warn:light-dark(#B4261A,#FF7B6E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(3vw,14px);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;font-weight:700;flex:1 1 200px}
+.cash{display:flex;flex-direction:column;line-height:1.15}
+.cash small{color:var(--mute);font-size:13px}
+.cash b{font-size:26px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);font:500 15px Rubik,sans-serif;min-width:48px;min-height:44px;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.item:focus-visible{outline:3px solid var(--gemi);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0}
+.mapwrap{position:relative;border-right:1px solid var(--line)}
+.fig{position:relative;height:clamp(340px,72vh,760px);background:var(--sea);touch-action:none;cursor:grab;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.land{fill:var(--land);stroke:var(--edge);stroke-width:1.2;stroke-linejoin:round}
+.water{fill:var(--sea);stroke:var(--edge);stroke-width:1.2;stroke-linejoin:round}
+.route{fill:none;stroke:var(--m);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.route.sel{stroke-width:4.5;opacity:1}
+.m-gemi{--m:var(--gemi)}.m-tir{--m:var(--tir)}.m-tren{--m:var(--tren)}.m-ucak{--m:var(--ucak)}.m-roro{--m:var(--roro)}
+.city text{font:500 11px Rubik,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px}
+.city circle{fill:var(--ink)}
+.veh{cursor:pointer}.veh .bg{fill:var(--m);stroke:var(--card);stroke-width:2}
+.veh.sel .bg{stroke:var(--ink);stroke-width:3}
+.veh .tag{font:700 10px Rubik,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.dep rect{fill:var(--depo);stroke:var(--card);stroke-width:2}.dep{cursor:pointer}
+.dep text{font:700 11px Rubik,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px}
+.hide{display:none}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 22px Rubik,sans-serif;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(3vw,14px)}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font:500 15px Rubik,sans-serif;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--m,var(--ink))}
+.chip[aria-pressed=false]{opacity:.45}
+aside{padding:16px;display:flex;flex-direction:column;gap:18px}
+aside h2{margin:0 0 8px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left;color:inherit;font:inherit}
+.item:hover,.item.on{background:var(--card);border-color:var(--line)}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--m);display:grid;place-items:center;grid-row:span 2}
+.dot svg{width:18px;height:18px}
+.item b{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{color:var(--mute);font-size:13px}
+.bar{grid-column:2/4;height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar span{display:block;height:100%;background:var(--m)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:10px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 16px;font:500 15px Rubik,sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
+.alert{border-color:var(--warn)}.alert h3{color:var(--warn)}
+h3{margin:0;font-size:16px}
+.stock{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.stock:first-of-type{border-top:0}
+.toasts{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:calc(100% - 80px)}
+.toast{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgb(0 0 0/.15);animation:in .35s ease-out}
+@keyframes in{from{transform:translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+.note{color:var(--mute);font-size:13px;margin:0}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.mapwrap{border-right:0}.fig{height:clamp(320px,58vh,560px)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Dış Ticaret Patronu</h1>
+<div class="cash"><small>Nakit</small><b class="num" id="cash">₺0</b></div>
+<div class="seg" role="group" aria-label="Oyun hızı">
+<button id="sp0" aria-pressed="false">Durdur</button>
+<button id="sp1" aria-pressed="true">1×</button>
+<button id="sp4" aria-pressed="false">4×</button>
+</div>
+</header>
+<main>
+<div class="mapwrap">
+<div class="fig" id="fig">
+<svg id="map" viewBox="0 0 1200 536" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sevkiyat haritası: aktif gemi, tır, tren ve uçaklar ile depolar">
+<defs>
+<symbol id="i-gemi" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z M7 15V9h10v6 M10 9V5h4v4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+<symbol id="i-roro" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z M5 15v-4h8v4 M13 12h4l2 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+<symbol id="i-tir" viewBox="0 0 24 24"><path d="M2 6h12v10H2z M14 10h4l3 3v3h-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6" cy="18" r="2" fill="#fff"/><circle cx="17" cy="18" r="2" fill="#fff"/></symbol>
+<symbol id="i-tren" viewBox="0 0 24 24"><path d="M6 3h12v13H6z M6 10h12 M9 20l-2 2 M15 20l2 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+<symbol id="i-ucak" viewBox="0 0 24 24"><path d="M21 12l-8-2-3-7H8l1 7-5 1-2-2H1l1 3-1 3h1l2-2 5 1-1 7h2l3-7 8-2z" fill="#fff"/></symbol>
+</defs>
+<g id="geo"></g><g id="routes"></g><g id="cities"></g><g id="deps"></g><g id="vehs"></g>
+</svg>
+<div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button><button id="zrs" aria-label="Haritayı sıfırla" style="font-size:14px">Tümü</button></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+<div class="chips" id="chips"></div>
+</div>
+<aside>
+<section id="detail"></section>
+<section><h2>Aktif seferler</h2><div id="list"></div></section>
+<section><h2>Depolar</h2><div id="depots"></div></section>
+<p class="note">Prototip: rotalar, fiyatlar ve süreler örnektir.</p>
+</aside>
+</main>
+<script>
+{
+const S=8,P=([lo,la])=>[(lo+12)*S,(62-la)*S];
+const pth=a=>'M'+a.map(p=>P(p).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+const LAND=[
+[[4.8,80],[4.8,62],[5,59],[7,58],[8.5,57.2],[8.2,55.5],[8.6,53.8],[7,53.5],[4.7,52.9],[3.5,51.5],[1.6,50.9],[-1,49.7],[-1.9,48.7],[-4.7,48.4],[-2.3,47],[-1.2,44.5],[-2,43.4],[-8,43.7],[-9.3,43],[-8.8,40],[-9.5,38.7],[-8.8,37],[-6.3,36.5],[-5.6,36],[-6,35.8],[-9.8,31.5],[-13,27.5],[-16,23.8],[-17,21],[-16,19],[-17,14.7],[-15,10.5],[-13,8],[-8,4.5],[-2,4.8],[1,6],[4.5,6.3],[8.5,4.5],[9.8,3],[9.2,-1],[12,-12],[13,-30],[38,-30],[40,-15],[40,-2.5],[42.5,0],[46,2],[49,6],[51.2,11.8],[48,11.3],[44,10.5],[43.3,11.6],[43.4,12.7],[45,12.8],[48,14],[52,15.5],[55,17],[57.8,19],[59.8,22.3],[58.5,23.5],[56.4,24.5],[56.3,26.3],[57,25.8],[61.5,25.2],[66.5,25.2],[68,23.7],[70,22.5],[72.5,21.5],[72.8,19],[74.5,15],[76,10.5],[77.5,8],[80,10],[80,15.5],[84,18],[86.5,20],[88,21.5],[90,22],[92,21.5],[94,20],[94.5,16],[97.5,16.5],[98.5,13],[98.5,8],[101,3],[103.5,1.5],[104,1.3],[103.5,4],[102.5,6],[100,6.5],[99,9],[100.5,12],[100,13.5],[102,12.5],[104.5,10.5],[105,8.7],[107,10.5],[109,12],[109,15],[106,17],[106,19],[108,21.5],[110,20.5],[113,22],[117,23.5],[120,26],[121.5,30],[122,32],[119,37],[121,39],[122,40],[125,38],[126.5,34.5],[129.5,35],[129.5,37],[128,39],[130,42.5],[135,43.5],[138,46],[150,46],[150,80]],
+[[-5.7,50],[1.4,51.2],[1.7,52.7],[0,53.5],[-0.5,54.5],[-1.6,55.6],[-2,57],[-3.5,58.6],[-5,58.6],[-6.2,56.5],[-5,55],[-3,54],[-4.5,53.2],[-4.6,52],[-5.3,51.7],[-3,51.3]],
+[[-10,51.6],[-6,52],[-6,54.5],[-8,55.2],[-10,54]],
+[[130,31],[131.5,31.5],[132,34],[135,33.5],[137,34.5],[140,35],[141,38],[141.5,41],[140,40.5],[139.5,38],[137,37],[135.5,35.5],[133,35.5],[130.8,34]],
+[[80,6],[82,7],[81.5,9],[80,9.8]],
+[[95.3,5.5],[98,4],[100.5,1],[104,-2.5],[106,-5],[102,-5],[100,-1],[97.5,2]],
+[[109,1.5],[110,-2.5],[114,-4],[116.5,-3.5],[118,1],[119,5],[117,7],[115,5],[113,3.2],[111,1.7]]];
+const WATER=[
+[[-5.6,36],[-2,35.1],[3,36.8],[9.8,37.3],[10.5,36.8],[11,33],[15.5,31.5],[19,30.3],[20,30.8],[25,31.6],[29.9,31.2],[32.3,31.2],[34.2,31.3],[35,33],[36,34.6],[36,36.6],[34.6,36.8],[32.5,36.1],[30.5,36.6],[28.3,36.8],[27.3,37.8],[26.3,38.5],[26.8,39.5],[26.2,40.1],[26,40.8],[23,40.5],[22.5,40],[23,38],[22,37],[21.5,38],[21,39.5],[19.5,40.5],[19.4,41.9],[16,43.5],[13.6,45.7],[12.3,45.3],[12.5,44],[13.8,43],[16,41.5],[18.5,40.2],[17,39],[16.5,38],[15.7,38],[15.5,40],[13,41.2],[10.5,43],[8.8,44.4],[7,43.6],[4,43.4],[3.2,42],[0.8,41],[-0.3,39.4],[-0.5,38.3],[-2,36.8]],
+[[28,41.6],[28.5,43.5],[27.8,45.2],[29.7,45.3],[30.7,46.5],[32,46.2],[33.5,44.6],[35,45],[36.6,45.3],[38.2,47.1],[39.2,47],[37.8,45.8],[39.5,44],[41.6,41.6],[39.5,41],[36,41.7],[34,42],[31.3,41.2],[29.1,41.2]],
+[[47,44.2],[46.7,42],[48.6,41.8],[49.5,40.3],[49,38.4],[49,37.6],[51,36.7],[53.9,37],[54,38.5],[53,39.5],[53,40.8],[52.7,41.8],[51,43.5],[51.5,45],[53,45.3],[52.5,47],[49,46.6]],
+[[32.6,29.9],[33.5,27.9],[34,26.6],[35.6,23.5],[37,22],[37.3,19],[39,16.5],[41,14.7],[43.3,12.6],[43.4,12.7],[42.6,16],[40,20],[38.5,23],[36.5,26],[35,28],[34.6,29.5],[34,28],[33,29]],
+[[48,29.9],[50,30],[51.5,27.9],[54,26.7],[56.3,26.8],[56.4,26.1],[56,26],[54,24.1],[51.6,24.2],[50.8,24.8],[49.5,26.5],[47.8,28.5]],
+[[10.5,54.5],[14,54],[20,54.8],[21,57],[24,57],[24,59.5],[30,60],[23,60.3],[22,62],[17,62],[18.5,60],[16,57],[14,55.5],[12.5,56],[11,58],[10.5,57]]];
+const CITY={'İstanbul':[29,41],'Mersin':[34.6,36.8],'Ankara':[32.9,39.9],'Stuttgart':[9.2,48.8],'Rotterdam':[4.5,51.9],'Trieste':[13.8,45.6],'Shenzhen':[114,22.5],"Xi'an":[108.9,34.3],'Seul':[127,37.5],'Dubai':[55.3,25.2],'Bakü':[49.9,40.4]};
+const MODES={gemi:'Gemi',tir:'Tır',tren:'Tren',ucak:'Uçak',roro:'Ro-Ro'};
+const SUEZ=[[114,22.5],[112,15],[106,6],[104.3,1.2],[98,5.5],[88,6],[80,5],[66,10],[52,13],[44,12.3],[40,18],[36.5,24],[33.8,27.5],[32.5,30],[32.4,31.4],[34.6,36.8]];
+const V=[
+{id:'v1',mod:'gemi',ad:'M/V Hacı Mehmet',yuk:'Bluetooth kulaklık',hacim:"20' konteyner",yon:'İthalat',from:'Shenzhen',to:'Mersin',depo:'mer',route:SUEZ,sure:150,t:.42,saat:600,deger:412000,kar:96000},
+{id:'v2',mod:'tir',ad:'34 DTP 101',yuk:'Otomotiv yedek parça',hacim:'Parsiyel',yon:'İthalat',from:'Stuttgart',to:'İstanbul',depo:'ist',route:[[9.2,48.8],[13,48.5],[16.4,48.2],[19,47.5],[20.5,44.8],[23.3,42.7],[26.6,41.7],[29,41]],sure:55,t:.55,saat:96,deger:138500,kar:31200,olay:{at:.84,yer:'Kapıkule',metin:'Tır X-ray incelemesine çekildi. Tahmini bekleme 6 saat.',ucret:8500,bekle:14}},
+{id:'v3',mod:'tren',ad:'Orta Koridor seferi',yuk:'Seramik karo',hacim:"40' High Cube",yon:'İthalat',from:"Xi'an",to:'İstanbul',depo:'ist',route:[[108.9,34.3],[100,37],[87.6,43.8],[76.9,43.2],[66,42.5],[56,43],[51.2,43.6],[49.9,40.4],[44.8,41.7],[43.1,40.6],[39,40],[32.9,39.9],[29,41]],sure:100,t:.2,saat:360,deger:286000,kar:64500},
+{id:'v4',mod:'ucak',ad:'Kargo uçağı TK-6012',yuk:'Akıllı saat',hacim:'Hava kargo',yon:'İthalat',from:'Seul',to:'İstanbul',depo:'ist',route:[[127,37.5],[112,44],[95,48],[75,48.5],[55,45.5],[40,42.5],[29,41]],sure:24,t:.6,saat:14,deger:265000,kar:58700},
+{id:'v5',mod:'gemi',ad:'M/V Gaziantep',yuk:'Fındık',hacim:"40' High Cube",yon:'İhracat',from:'Mersin',to:'Rotterdam',route:[[34.6,36.8],[30,34],[20,34.5],[12,37.3],[5,37.6],[-2,36.2],[-5.6,35.95],[-9.8,36.6],[-10.5,43.5],[-5.5,48.6],[-1,50.1],[2,51.2],[4.5,51.9]],sure:120,t:.3,saat:290,deger:820000,kar:182000},
+{id:'v6',mod:'roro',ad:'Ro-Ro Ege Yıldızı',yuk:'Hazır giyim',hacim:'Tır dorsesi',yon:'İhracat',from:'İstanbul',to:'Trieste',route:[[29,41],[27.5,40.6],[26.4,40.1],[25.3,38.8],[24.8,37],[22,36.1],[19.8,38.2],[18.8,40.2],[16.5,42.5],[13.8,45.6]],sure:60,t:.65,saat:72,deger:240000,kar:44000},
+{id:'v7',mod:'tir',ad:'34 DTP 207',yuk:'Beyaz eşya',hacim:'Komple tır',yon:'İhracat',from:'İstanbul',to:'Bakü',route:[[29,41],[32.9,39.9],[36.5,40.5],[39.7,41],[41.6,41.6],[44.8,41.7],[47.5,41.2],[49.9,40.4]],sure:60,t:.1,saat:110,deger:310000,kar:38500},
+{id:'v8',mod:'ucak',ad:'Ekspres kargo',yuk:'Halı numunesi',hacim:'Paket',yon:'İhracat',from:'İstanbul',to:'Dubai',route:[[29,41],[36,36.5],[45,31],[55.3,25.2]],sure:20,t:.15,saat:5,deger:4000,kar:6500}];
+const D={ist:{ad:'İstanbul deposu',at:'İstanbul',stok:[{u:'Fındık',m:'2 ton',v:480000}]},mer:{ad:'Mersin antreposu',at:'Mersin',stok:[{u:'Mermer plaka',m:"1 konteyner",v:265000}]}};
+let cash=1284500,shown=cash,speed=1,sel='v1',filt=new Set(Object.keys(MODES).concat('depo'));
+const $=id=>document.getElementById(id),svg=$('map'),fig=$('fig'),NS='http://www.w3.org/2000/svg';
+const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
+const eta=h=>h<1?'varıyor':h<24?Math.ceil(h)+' sa':Math.floor(h/24)+' gün '+Math.round(h%24)+' sa';
+const icon=m=>`<svg viewBox="0 0 24 24"><use href="#i-${m}"/></svg>`;
+$('geo').innerHTML=LAND.map(a=>`<path class="land" d="${pth(a)}"/>`).join('')+WATER.map(a=>`<path class="water" d="${pth(a)}"/>`).join('');
+$('cities').innerHTML=Object.entries(CITY).map(([n,c])=>{const[x,y]=P(c);return `<g class="city"><circle cx="${x}" cy="${y}" r="2.6"/><text x="${x+5}" y="${y-5}">${n}</text></g>`}).join('');
+for(const v of V){
+  v.pts=v.route.map(P);v.len=[0];
+  for(let i=1;i<v.pts.length;i++)v.len.push(v.len[i-1]+Math.hypot(v.pts[i][0]-v.pts[i-1][0],v.pts[i][1]-v.pts[i-1][1]));
+  v.state='yol';v.wait=0;
+}
+const DASH={gemi:'10 7',tir:'',tren:'2 6',ucak:'1 7',roro:'12 4 3 4'};
+$('routes').innerHTML=V.map(v=>`<path id="r-${v.id}" class="route m-${v.mod}" stroke-dasharray="${DASH[v.mod]}" d="M${v.pts.map(p=>p.join(' ')).join('L')}"/>`).join('');
+$('vehs').innerHTML=V.map(v=>`<g id="g-${v.id}" class="veh m-${v.mod}" data-id="${v.id}"><circle r="20" fill="transparent"/><circle class="bg" r="12"/><use href="#i-${v.mod}" x="-8" y="-8" width="16" height="16"/><text class="tag" y="-17" text-anchor="middle">${MODES[v.mod]}</text></g>`).join('');
+$('deps').innerHTML=Object.entries(D).map(([k,d])=>{const[x,y]=P(CITY[d.at]);return `<g class="dep" data-dep="${k}" transform="translate(${x-22} ${y+6})"><rect width="16" height="12" rx="2"/><text x="20" y="10">Depo</text></g>`}).join('');
+function pos(v){
+  const L=v.len[v.len.length-1]*v.t;let i=1;while(i<v.len.length-1&&v.len[i]<L)i++;
+  const a=v.pts[i-1],b=v.pts[i],f=(L-v.len[i-1])/((v.len[i]-v.len[i-1])||1);
+  return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI];
+}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('toasts').prepend(e);setTimeout(()=>e.remove(),4200);while($('toasts').children.length>(fig.clientWidth<700?1:3))$('toasts').lastChild.remove()}
+function status(v){
+  if(v.state==='olay')return v.olay.yer+' · gümrükte';
+  if(v.state==='yuk')return cash<v.deger?'Nakit bekliyor':'Yükleniyor';
+  return eta((1-v.t)*v.saat);
+}
+function buildList(){
+  $('list').innerHTML=V.filter(v=>filt.has(v.mod)).map(v=>`<button class="item m-${v.mod}${v.id===sel?' on':''}" data-id="${v.id}"><span class="dot">${icon(v.mod)}</span><b>${v.yuk}</b><small class="num" id="e-${v.id}">${status(v)}</small><small>${v.from} → ${v.to}</small><span></span><span class="bar"><span id="b-${v.id}" style="width:${v.t*100}%"></span></span></button>`).join('')||'<p class="note">Bu filtrede sefer yok.</p>';
+}
+function buildDepots(){
+  $('depots').innerHTML=Object.entries(D).map(([k,d])=>`<div class="card"><h3>${d.ad}</h3>${d.stok.length?d.stok.map((s,i)=>`<div class="stock"><span>${s.u} <small class="note">${s.m}</small><br><b class="num">${tl(s.v)}</b></span><button class="btn alt" data-sell="${k}:${i}">Toptan sat</button></div>`).join(''):'<p class="note">Depo boş.</p>'}</div>`).join('');
+}
+function buildDetail(){
+  const v=V.find(x=>x.id===sel);
+  if(!v){$('detail').innerHTML='';return}
+  const ev=v.state==='olay'?`<div class="card alert" style="margin-top:10px"><h3>${v.olay.yer}: gümrük incelemesi</h3><p style="margin:6px 0 10px">${v.olay.metin}</p><div class="row"><button class="btn alt" data-act="bekle">Bekle</button><button class="btn" data-act="ode">Nejat Abi · <span class="num">${tl(v.olay.ucret)}</span></button></div></div>`:'';
+  $('detail').innerHTML=`<div class="card m-${v.mod}"><div style="display:flex;gap:10px;align-items:center"><span class="dot" style="width:40px;height:40px">${icon(v.mod)}</span><div><h3>${v.ad}</h3><small class="note">${MODES[v.mod]} · ${v.yon}</small></div></div>
+  <dl class="kv"><dt>Yük</dt><dd>${v.yuk}</dd><dt>Hacim</dt><dd>${v.hacim}</dd><dt>Rota</dt><dd>${v.from} → ${v.to}</dd><dt>Varış</dt><dd class="num" id="de">${status(v)}</dd><dt>Mal değeri</dt><dd class="num">${tl(v.deger)}</dd><dt>Beklenen kâr</dt><dd class="num" style="color:var(--kar)">+${tl(v.kar)}</dd></dl>${ev}</div>`;
+}
+function select(id){
+  sel=id;document.querySelectorAll('.veh').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
+  document.querySelectorAll('.route').forEach(r=>r.classList.toggle('sel',r.id==='r-'+id));
+  buildDetail();buildList();
+}
+function arrive(v){
+  if(v.yon==='İhracat'){cash+=v.deger+v.kar;toast(`${v.yuk} ${v.to}'a teslim edildi. +${tl(v.kar)} kâr`)}
+  else{D[v.depo].stok.push({u:v.yuk,m:v.hacim,v:v.deger+v.kar});toast(`${v.yuk} ${D[v.depo].ad}na indi`);buildDepots()}
+  v.state='yuk';v.wait=4;v.t=0;v.done=false;
+  if(sel===v.id)buildDetail();
+}
+function chips(){
+  $('chips').innerHTML=Object.entries(MODES).map(([k,n])=>`<button class="chip m-${k}" data-f="${k}" aria-pressed="${filt.has(k)}"><i></i>${n}</button>`).join('')+`<button class="chip" data-f="depo" aria-pressed="${filt.has('depo')}" style="--m:var(--depo)"><i style="border-radius:3px"></i>Depolar</button>`;
+}
+function applyFilter(){
+  V.forEach(v=>{const h=!filt.has(v.mod);$('g-'+v.id).classList.toggle('hide',h);$('r-'+v.id).classList.toggle('hide',h)});
+  $('deps').classList.toggle('hide',!filt.has('depo'));chips();buildList();
+}
+let last=performance.now(),acc=0;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000)*speed;last=now;
+  for(const v of V){
+    if(v.state==='yol'){
+      v.t+=dt/v.sure;
+      if(v.olay&&!v.done&&v.t>=v.olay.at){v.t=v.olay.at;v.state='olay';v.wait=0;v.done=true;toast(`${v.olay.yer}: ${v.yuk} tırı gümrükte durdu`);if(sel===v.id)buildDetail();else select(v.id)}
+      if(v.t>=1){v.t=1;arrive(v)}
+    }else if(v.state==='olay'&&v.waiting){v.wait+=dt;if(v.wait>=v.olay.bekle){v.state='yol';v.waiting=false;toast(`${v.olay.yer}: inceleme bitti, tır yolda`);if(sel===v.id)buildDetail()}}
+    else if(v.state==='yuk'){v.wait-=dt;if(v.wait<=0&&cash>=v.deger){cash-=v.deger;v.state='yol';toast(`${v.ad} yeni sefere çıktı: ${v.from} → ${v.to}`)}}
+    const[x,y,a]=pos(v),g=$('g-'+v.id);
+    g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    if(v.mod==='ucak')g.querySelector('use').setAttribute('transform',`rotate(${a.toFixed(0)})`);
+  }
+  acc+=now;shown+=(cash-shown)*(matchMedia('(prefers-reduced-motion: reduce)').matches?1:.15);
+  if(Math.abs(cash-shown)<1)shown=cash;$('cash').textContent=tl(shown);
+  for(const v of V){const e=$('e-'+v.id),b=$('b-'+v.id);if(e){e.textContent=status(v);b.style.width=(v.t*100).toFixed(1)+'%'}}
+  const de=$('de');if(de){const v=V.find(x=>x.id===sel);de.textContent=status(v)}
+  requestAnimationFrame(frame);
+}
+/* pan & zoom */
+const asp=()=>fig.clientHeight/fig.clientWidth;
+const full=()=>{const w=Math.min(1600,Math.max(1200,536/asp())),h=w*asp();return{x:600-w/2,y:268-h/2,w,h}};
+const home=()=>fig.clientWidth<700?(()=>{const w=340,h=w*asp(),[cx,cy]=P([33,40]);return{x:cx-w/2,y:cy-h/2,w,h}})():full();
+let vb;
+const setVB=()=>svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){
+  const w=Math.min(1600,Math.max(140,vb.w*f)),h=w*asp();
+  vb={x:cx-(cx-vb.x)*w/vb.w,y:cy-(cy-vb.y)*h/vb.h,w,h};clampVB();setVB();
+}
+function clampVB(){vb.x=Math.max(-200,Math.min(Math.max(-200,1400-vb.w),vb.x));vb.y=Math.max(-300,Math.min(Math.max(-300,836-vb.h),vb.y))}
+let drag=null,moved=0;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;drag={x:e.clientX,y:e.clientY};moved=0;fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!drag)return;const k=Math.max(vb.w/fig.clientWidth,vb.h/fig.clientHeight),dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx*k;vb.y-=dy*k;drag={x:e.clientX,y:e.clientY};clampVB();setVB()});
+fig.addEventListener('pointerup',e=>{const was=drag;drag=null;if(!was||moved>6)return;fig.releasePointerCapture(e.pointerId);const t=document.elementFromPoint(e.clientX,e.clientY);const g=t&&t.closest('.veh');if(g)select(g.dataset.id);const d=t&&t.closest('.dep');if(d)$('depots').scrollIntoView({behavior:'smooth',block:'nearest'})});
+fig.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),k=Math.max(vb.w/r.width,vb.h/r.height),ox=(r.width-vb.w/k)/2,oy=(r.height-vb.h/k)/2;zoom(e.deltaY>0?1.15:1/1.15,vb.x+(e.clientX-r.left-ox)*k,vb.y+(e.clientY-r.top-oy)*k)},{passive:false});
+$('zin').onclick=()=>zoom(1/1.4);$('zout').onclick=()=>zoom(1.4);$('zrs').onclick=()=>{vb=full();setVB()};
+let rw=fig.clientWidth;new ResizeObserver(()=>{if(Math.abs(fig.clientWidth-rw)>40){rw=fig.clientWidth;vb=home();setVB()}}).observe(fig);
+/* events */
+document.addEventListener('click',e=>{
+  const it=e.target.closest('.item');if(it){select(it.dataset.id);return}
+  const c=e.target.closest('.chip');if(c){const f=c.dataset.f;filt.has(f)?filt.delete(f):filt.add(f);applyFilter();return}
+  const s=e.target.closest('[data-sell]');if(s){const[k,i]=s.dataset.sell.split(':');const it2=D[k].stok.splice(+i,1)[0];cash+=it2.v;toast(`${it2.u} toptan satıldı: +${tl(it2.v)}`);buildDepots();return}
+  const a=e.target.closest('[data-act]');if(a){const v=V.find(x=>x.id===sel);if(v.state!=='olay')return;
+    if(a.dataset.act==='ode'){if(cash<v.olay.ucret){toast('Nakit yetmiyor');return}cash-=v.olay.ucret;v.state='yol';toast('Nejat Abi halletti, tır yolda');}
+    else{v.waiting=true;toast('Beklemeye alındı');}buildDetail()}
+});
+const spd=n=>{speed=n;['sp0','sp1','sp4'].forEach(id=>$(id).setAttribute('aria-pressed',id==='sp'+n))};
+$('sp0').onclick=()=>spd(0);$('sp1').onclick=()=>spd(1);$('sp4').onclick=()=>spd(4);
+chips();buildDepots();select(sel);
+vb=home();setVB();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
